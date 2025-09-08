@@ -53,6 +53,8 @@
 })
 
 (defun detect-apply-sincos (current) {
+        (app-disable-output 100000)
+
         (foc-openloop current 60)
         (sleep 0.1)
         (reset-max-min)
@@ -63,6 +65,8 @@
         })
 
         (conf-enc-sincos s-amp c-amp s-ofs c-ofs)
+
+        (app-disable-output 0)
 })
 
 (def conf-state nil)
@@ -81,7 +85,7 @@
         (conf-set 'l-in-current-max current)
 
         (setq conf-state "Measure R")
-        (conf-set 'foc-motor-r (* (conf-measure-res current-detect 1000) 1.0e3))
+        (conf-set 'foc-motor-r (* (conf-measure-res (* current 0.5) 1000) 1.0e3))
 
         (setq conf-state "Measure L")
         (var ind-data (conf-measure-ind current-detect))
@@ -138,6 +142,7 @@
         (conf-set 'foc-openloop-rpm 200)
         (conf-set 'm-sensor-port-mode 4) ; Sin/Cos
         (conf-set 'foc-mtpa-mode 2) ; IQ Measured MTPA
+        (conf-set 'foc-sl-erpm 100000) ; Encoder only
 
         (conf-set 'foc-offsets-cal-mode 4) ; Auto-cal
         (conf-dc-cal-set nil nil nil 0 0 0 000) ; No voltage offsets
@@ -146,7 +151,7 @@
         (sleep 1.0) ; Wait for temp fault
 
         (var current-lim 250)
-        (var current-detect 50)
+        (var current-detect 100)
 
         (var conf-thd (spawn 150 conf-motor current-lim current-detect))
 
