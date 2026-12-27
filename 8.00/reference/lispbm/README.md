@@ -1,16 +1,16 @@
-# LispBM
+# LispBM Firmware Functions
 
-This is the VESC-integration of [lispBM](https://github.com/svenssonjoel/lispBM) written by Joel Svensson. It allows the VESC to run lisp-programs in a sandboxed environment.
+The functions of the firmware for LispBM, on motor controllers (ESC) and on VESC Express. [LispBM](https://github.com/svenssonjoel/lispBM) is written by Joel Svensson. It runs lisp-programs on the device in a sandboxed environment.
 
 ### Feature Overview
 
 * Development and testing in VESC Tool with live variable monitoring and plotting as well as CPU and memory monitoring.
 * There is a REPL in VESC Tool where code can be executed and tested live. You even have full access to the functions and bindings in the program you have uploaded.
-* Sandboxed environment, meaning that the Lisp code (hopefully) cannot freeze or crash the rest of the VESC code when it gets stuck or runs out of heap or stack memory.
-* The application runs on the VESC itself without the need for having VESC Tool connected and is stored in flash memory.
-* When a lisp-application is written to the VESC it is automatically started on each boot.
+* Sandboxed environment, meaning that the Lisp code (hopefully) cannot freeze or crash the rest of the firmware when it gets stuck or runs out of heap or stack memory.
+* The application runs on the device itself without the need for having VESC Tool connected and is stored in flash memory.
+* When a lisp-application is written to the device it is automatically started on each boot.
 
-## Language Reference
+### Language Reference
 
 [LispBM Language Reference](lbmref.md)
 
@@ -22,7 +22,7 @@ The language reference is probably the most important document to read when work
 
 Most of these are available on ESC and Express. They are loaded dynamically when used the first time.
 
-## VESC Express Libraries
+### VESC Express Libraries
 
 The VESC Express has some extra libraries that are documented in separate documents.
 
@@ -72,15 +72,12 @@ Maps from an SD card can be drawn to a display. That is described here
 
 [Offline Maps](express_navigation.md)
 
-## VESC-Specific Commands and Extensions
+### Examples
 
-The VESC-specific extensions are documented below. If you are reading this on GitHub there is an index in the upper right corner that can be used to navigate this document. It follows you as you scroll around and also includes a search function that filters all the titles in this document.
+VESC Tool includes a collection of examples that can be used as a starting point. They are listed under **Examples** on the page **VESC Dev Tools > LispBM Scripting**.
 
-Note that VESC Tool includes a collection of examples that can be used as a starting point for using LispBM on the VESC.
 
----
-
-### Various Commands
+## Various Commands
 
 ---
 
@@ -1078,7 +1075,7 @@ Example:
 
 ---
 
-### App Override Commands
+## App Override Commands
 
 Several app-inputs can be detached from the external interfaces and overridden from lisp. This is useful to take advantage of existing throttle curves and control modes from the apps while providing a custom input source.
 
@@ -1252,7 +1249,7 @@ Returns the pedal RPM measured by the PAS-app. If you want to implement your own
 
 ---
 
-### Motor Set Commands
+## Motor Set Commands
 
 ---
 
@@ -1517,7 +1514,7 @@ Stop playing tones on all channels.
 
 ---
 
-### Motor Get Commands
+## Motor Get Commands
 
 **Note:**  
 If the optional optFilter-argument is 1 in the commands below the result will be the average since that function was called the last time. That is also how the plots are filtered in VESC Tool. Polling realtime data in VESC Tool at the same time will affect the averaging as it uses the same integrator. This function was added in firmware 6.05.
@@ -2032,7 +2029,7 @@ Get the number of watt hours charged since start.
 
 ---
 
-### Positions
+## Positions
 
 There are several position sources and many ways to interpret them. The following extensions can be used to get most interpretations of most position sources.
 
@@ -2366,7 +2363,7 @@ Note that the example above is not complete and many more than 800 samples are r
 
 ---
 
-### Setup Values
+## Setup Values
 
 These commands return the accumulated values from all VESC-based motor controllers on the CAN-bus. Note that the corresponding CAN status messages must be activated for these commands to work.
 
@@ -2468,9 +2465,9 @@ Get the number of VESC-based motor controllers the setup values are accumulated 
 
 ---
 
-### CAN-Commands
+## CAN-Commands
 
-Notice that all canget-commands rely on the status messages being active on the VESCs on the CAN-bus. That can be done from App Settings->General->Can status message mode.
+Notice that all canget-commands rely on the status messages being active on the ESCs on the CAN-bus. That can be done from App Settings->General->Can status message mode.
 
 ---
 
@@ -2498,7 +2495,7 @@ Get age of can-message msg from device with can-id id. Can be used to determine 
 (canset-current id current optOffDelay)
 ```
 
-Set current over CAN-bus on VESC with id. Example for setting 25A on VESC with id 115:
+Set current of the ESC with id over CAN-bus. Example for setting 25A on the ESC with id 115:
 
 ```clj
 (canset-current 115 25)
@@ -2534,7 +2531,7 @@ See [set-current](#set-current) for details on what the optional argument optOff
 (canset-duty id duty)
 ```
 
-Set duty cycle over CAN-bus on VESC with id. Range -1.0 to 1.0.
+Set duty cycle of the ESC with id over CAN-bus. Range -1.0 to 1.0.
 
 ---
 
@@ -2604,7 +2601,7 @@ Set position control in degrees over CAN-bus. Range 0.0 to 1.0.
 (canget-current id)
 ```
 
-Get current over CAN-bus on VESC with id.
+Get current of the ESC with id over CAN-bus.
 
 ---
 
@@ -2618,7 +2615,7 @@ Get current over CAN-bus on VESC with id.
 (canget-current-dir id)
 ```
 
-Get directional current over CAN-bus on VESC with id. See (get-current-dir) for what directional means.
+Get directional current of the ESC with id over CAN-bus. See (get-current-dir) for what directional means.
 
 ---
 
@@ -2632,7 +2629,7 @@ Get directional current over CAN-bus on VESC with id. See (get-current-dir) for 
 (canget-current-in id)
 ```
 
-Get input current over CAN-bus on VESC with id.
+Get input current of the ESC with id over CAN-bus.
 
 ---
 
@@ -2646,7 +2643,7 @@ Get input current over CAN-bus on VESC with id.
 (canget-duty id)
 ```
 
-Get duty cycle over CAN-bus on VESC with id.
+Get duty cycle of the ESC with id over CAN-bus.
 
 ---
 
@@ -2660,7 +2657,7 @@ Get duty cycle over CAN-bus on VESC with id.
 (canget-rpm id)
 ```
 
-Get RPM over CAN-bus on VESC with id.
+Get RPM of the ESC with id over CAN-bus.
 
 ---
 
@@ -2674,7 +2671,7 @@ Get RPM over CAN-bus on VESC with id.
 (canget-temp-fet id)
 ```
 
-Get MOSFET temperature over CAN-bus on VESC with id.
+Get MOSFET temperature of the ESC with id over CAN-bus.
 
 ---
 
@@ -2688,7 +2685,7 @@ Get MOSFET temperature over CAN-bus on VESC with id.
 (canget-temp-motor id)
 ```
 
-Get motor temperature over CAN-bus on VESC with id.
+Get motor temperature of the ESC with id over CAN-bus.
 
 ---
 
@@ -2702,7 +2699,14 @@ Get motor temperature over CAN-bus on VESC with id.
 (canget-speed id)
 ```
 
-Get speed in meters per second over CAN-bus on VESC with id. The gearing, wheel diameter and number of motor poles from the local configuration will be used for converting the RPM to meters per second.
+Get the speed in meters per second of the ESC with id on the CAN-bus. The gear ratio, wheel diameter and number of motor poles are taken from the settings of the ESC that runs the script.
+
+VESC Express does not have these settings and returns the ERPM instead, as [canget-rpm](#canget-rpm). The speed can be calculated from it:
+
+```clj
+; ERPM of the ESC with the ID 10 to m/s, for a motor with 14 poles, a gear ratio of 3 and a wheel diameter of 0.25 m
+(/ (* (canget-rpm 10) 3.14159 0.25) (* (/ 14 2) 3.0 60.0))
+```
 
 ---
 
@@ -2716,7 +2720,14 @@ Get speed in meters per second over CAN-bus on VESC with id. The gearing, wheel 
 (canget-dist id)
 ```
 
-Get distance traveled in meters over CAN-bus on VESC with id. As with (canget-speed id), the local configuration will be used to convert the tachometer value to meters.
+Get the distance in meters that the ESC with id on the CAN-bus has measured. The gear ratio, wheel diameter and number of motor poles are taken from the settings of the ESC that runs the script, as for [canget-speed](#canget-speed).
+
+VESC Express returns the tachometer value instead, which goes up by 6 for each electrical turn of the motor:
+
+```clj
+; Tachometer value of the ESC with the ID 10 to meters, for a motor with 14 poles, a gear ratio of 3 and a wheel diameter of 0.25 m
+(/ (* (canget-dist 10) 3.14159 0.25) (* 3.0 14 3.0))
+```
 
 ---
 
@@ -2730,7 +2741,7 @@ Get distance traveled in meters over CAN-bus on VESC with id. As with (canget-sp
 (canget-ppm id)
 ```
 
-Get PPM-input from the VESC with id on the CAN-bus. Note that CAN status message 6 as well as the PPM-app must be active on that VESC for this function to work.
+Get PPM-input from the ESC with id on the CAN-bus. Note that CAN status message 6 as well as the PPM-app must be active on that ESC for this function to work.
 
 ---
 
@@ -2744,7 +2755,7 @@ Get PPM-input from the VESC with id on the CAN-bus. Note that CAN status message
 (canget-adc id ch)
 ```
 
-Get ADC channel ch from the VESC with id on the CAN-bus. Note that CAN status message 6 must be active on that VESC for this function to work.
+Get ADC channel ch from the ESC with id on the CAN-bus. Note that CAN status message 6 must be active on that ESC for this function to work.
 
 ---
 
@@ -3166,7 +3177,7 @@ Send msg over CAN-bus to slot on can-id. msg is a byte array.
 
 ---
 
-### Math Functions
+## Math Functions
 
 ---
 
@@ -3458,7 +3469,7 @@ Returns the maximum number that rand can return.
 
 ---
 
-### Bit Operations
+## Bit Operations
 
 ---
 
@@ -3500,7 +3511,7 @@ val &= 0xFFFFFFFF >> (32 - bits);
 
 ---
 
-### Raw Commands
+## Raw Commands
 
 Raw data commands useful for debugging hardware issues.
 
@@ -3513,10 +3524,10 @@ Raw data commands useful for debugging hardware issues.
 | ESC | 6.00+ |
 
 ```clj
-(raw-adc-current motor phase useRaw)
+(raw-adc-current motor phase optUseRaw)
 ```
 
-Get raw current measurements. Motor is the motor index (1 or 2), phase is the phase (1, 2 or 3) and useRaw is whether to convert the measurements to currents or to use raw ADC values.
+Get raw current measurements. Motor is the motor index (1 or 2), phase is the phase (1, 2 or 3) and optUseRaw is an optional argument, where 1 gives the raw ADC values instead of currents.
 
 **Note:**  
 These samples can come from either V0 or V7 depending on when the function is called (although most likely V7 as less other computations happen then), so when the motor is running this is most likely not going to look good, especially if the hardware does not have phase shunts. This function is intended for debugging hardware and returns just was goes into the ADC without any processing.
@@ -3536,7 +3547,7 @@ Example for reading phase B on motor 1 as raw ADC values:
 | ESC | 6.00+ |
 
 ```clj
-(raw-adc-voltage motor phase useRaw)
+(raw-adc-voltage motor phase optUseRaw)
 ```
 
 Same as (raw-adc-current), but measures phase voltages instead.
@@ -3616,7 +3627,7 @@ The function (ix list ind) can be used to get an element from the list. Example:
 
 ---
 
-### UART
+## UART
 
 ---
 
@@ -3789,7 +3800,7 @@ Stop UARTCOMM on uart-num.
 
 ---
 
-### I2C
+## I2C
 
 ---
 
@@ -3803,7 +3814,7 @@ Stop UARTCOMM on uart-num.
 (i2c-start optRate optPinSda optPinScl)
 ```
 
-Start the I2C driver on the COMM-port on the VESC. If any app is using the I2C pins it will be stopped first. optRate is an optional argument for the I2C bitrate. optPinSda and optPinScl are optional arguments for using different SDA and SCL pins. Example:
+Start the I2C driver on the COMM-port. If any app is using the I2C pins it will be stopped first. optRate is an optional argument for the I2C bitrate. optPinSda and optPinScl are optional arguments for using different SDA and SCL pins. Example:
 
 ```clj
 (i2c-start 'rate-400k) ; 400 kbps and the default SDA and SDC pins
@@ -3919,7 +3930,7 @@ Stop IMU-driver and put IMU in sleep mode.
 
 ---
 
-### GPIO
+## GPIO
 
 These functions allow using GPIO-pins from lispBM. NOTE: If you are using the SWD-pins a SWD-programmer won't work after that until the next reset. If you are using the hall sensor pins make sure that sensor port mode is not set to anything that will communicate with encoders using those pins. Leaving the sensor port in hall sensor mode should be fine.
 
@@ -4034,7 +4045,7 @@ It state is 1, all digital pads will hold their state during deep sleep. If it i
 
 ---
 
-### Pulse-Width Modulation (PWM)
+## Pulse-Width Modulation (PWM)
 
 A logic-level PWM-signal can be created on GPIO-pins for controlling various accessories. The Express-platform supports up to 4 PWM-channels on any pins and the ESC-platform supports only one PWM-channel on the servo-pin. The arguments prefixed with express in the following functions are ignored on the ESC-platform.
 
@@ -4090,7 +4101,7 @@ Set PWM duty cycle. Range 0.0 to 1.0. On the express-platform the channel must b
 
 ---
 
-### Input Capture (ICU)
+## Input Capture (ICU)
 
 Input capture can be used to measure pulse lengths and periods on the PPM input pin. This can be used to measure the frequency and duty cycle of PWM-signals. The ICU driver was added in FW 6.02.
 
@@ -4164,7 +4175,7 @@ Get the period of the last captured pulse. The unit is timer ticks, which depend
 
 ---
 
-### AS504x Encoder
+## AS504x Encoder
 
 The AS504x (AS5047, AS5048) encoder can be used on any pins using software SPI.
 
@@ -4212,7 +4223,7 @@ Read angle from the AS504x-encoder in degrees.
 
 ---
 
-### BME280
+## BME280
 
 #### bme280-start
 
@@ -4288,7 +4299,7 @@ Read the pressure from the BME280 in pascal.
 
 ---
 
-### Configuration
+## Configuration
 
 The following selection of app and motor parameters can be read and set from LispBM:
 
@@ -4683,7 +4694,7 @@ Get the value of param. optDefLim is an optional argument that can be set to 1 o
 
 ```clj
 (conf-get 'foc-motor-r) ; Get the motor resistance in milliOhm
-(conf-get 'controller-id 1) ; Get the default CAN ID of this VESC
+(conf-get 'controller-id 1) ; Get the default CAN ID of this ESC
 (conf-get 'l-current-max 2) ; Get the maximum allowed current on this hardware
 ```
 
@@ -4730,7 +4741,7 @@ Store backup data, such as odometer and runtime counter, to flash. This will sto
 Run the same autodetection as the wizard in VESC Tool does. This function will block the current lispBM-thread until in finishes (other threads will continue running). Arguments:
 
 ```clj
-canFwd       ; Scan CAN-bus and detect on all VESCs found on CAN-bus
+canFwd       ; Scan CAN-bus and detect on all ESCs found on CAN-bus
 maxLoss      ; Maximum power loss in W to derive current limit from
 minCurrIn    ; Minimum input current in A (negative value)
 maxCurrIn    ; Maximum input current in A
@@ -5069,7 +5080,7 @@ Remap one or more hall sensor pins. All arguments are optional and nil can be us
 
 ---
 
-### EEPROM (Nonvolatile Storage)
+## EEPROM (Nonvolatile Storage)
 
 Up to 128 (256 in FW 6.06) variables (int32 or float) can be stored in a nonvolatile memory reserved for LispBM. These variables persist between power cycles and configuration changes, but not between firmware updates. Keep in mind that the motor will be stopped briefly when writing them and that they only can be written a limited number of times (about 100 000 writes) before wear on the flash memory starts to become an issue.
 
@@ -5145,7 +5156,7 @@ Erase the number at *addr*. After that eeprom-read-f and eeprom-read-i return ni
 
 ---
 
-### Loops
+## Loops
 
 ---
 
@@ -5377,9 +5388,9 @@ break can be used to break out of a loop and return retval (the result of the lo
 
 ---
 
-### Useful Lisp Functions
+## Useful Lisp Functions
 
-There are a number of lisp functions that can be used from lispBM in the VESC firmware. They will be loaded to the environment the first time they are used, so they do not use up memory before the first use.
+There are a number of lisp functions that can be used from lispBM in the firmware. They will be loaded to the environment the first time they are used, so they do not use up memory before the first use.
 
 ---
 
@@ -5634,7 +5645,7 @@ Note: Sort is quite slow the way it is implemented now. If sorting becomes a bot
 
 ---
 
-### String Manipulation
+## String Manipulation
 
 ---
 
@@ -5843,7 +5854,7 @@ Replace every occurrence of rep in str with optWith. If optWith is omitted every
 
 ---
 
-### str-replicate
+#### str-replicate
 | Platforms | Firmware |
 |---|---|
 | ESC, Express | 6.00+ |
@@ -6600,14 +6611,14 @@ Currently the documentation for native libraries is limited, but there are some 
 
 ### Features
 
-Native libraries get a list of function pointers that can be used to interact with the rest of the VESC code. The following features are currently supported:
+Native libraries get a list of function pointers that can be used to interact with the rest of the firmware. The following features are currently supported:
 
 * Register LispBM-extensions.
 * Os-functions like sleep, print, malloc, free, system time.
 * Create one or more threads.
 * GPIO-control (ST and abstract).
 * The ST standard peripheral library can be used.
-* Send and receive CAN-frames and control other VESCs over CAN-bus.
+* Send and receive CAN-frames and control other ESCs over CAN-bus.
 * Motor control using almost everything from mc_interface.
 
 ### Cleanup
@@ -8847,6 +8858,50 @@ Disable resets from the task watchdog again, so that it only prints a warning.
 
 ---
 
+## Dash35S Buttons
+
+These functions are only in the firmware of the Dash35S. Its buttons share pins with USB, so they can only be read when USB is not connected. See [connected-usb](#connected-usb).
+
+---
+
+#### btn-pull-en
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(btn-pull-en enabled)
+```
+
+Turn the pull-up resistors of the buttons on with t and off with nil. They have to be on while the buttons are read, and off again after that so that USB works.
+
+---
+
+#### btn-read
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(btn-read)
+```
+
+Returns a list with the voltages of the two button inputs in V. Example:
+
+```clj
+(if (not (connected-usb)) {
+    (btn-pull-en t)
+    (sleep 0.03)
+    (var volts (btn-read))
+    (btn-pull-en nil)
+    (print volts)
+})
+```
+
+---
+
 ## Connection Checks
 
 ---
@@ -9082,16 +9137,3 @@ Return a list with all existing NVS keys on the nvs partition.
 Return a list with all existing NVS keys on the `qml` partition.
 
 If (nvs-qml-init) has not been run this always returns `nil`.
-
----
-
-## How to update
-
-To update from remote repository:
-
-```bash
-git remote add lispBM git@github.com:svenssonjoel/lispBM.git
-git subtree pull --squash --prefix=lispBM/lispBM/ lispBM master
-```
-
-The first command might fail if it already is added, but the second one should still work. If there are uncomitted changes you can run **git stash** before the commands and **git stash pop** after them.

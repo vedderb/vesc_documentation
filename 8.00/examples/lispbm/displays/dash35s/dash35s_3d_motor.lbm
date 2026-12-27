@@ -1,3 +1,4 @@
+; @hw Express
 ; A brushless motor with the VESC logo in 3D for the Dash35S, which shows how the coils
 ; turn it. It is an outrunner with 12 teeth and 14 magnets. The bell with the magnets
 ; rotates, and slides off to show the coils inside. Every coil is as bright as the

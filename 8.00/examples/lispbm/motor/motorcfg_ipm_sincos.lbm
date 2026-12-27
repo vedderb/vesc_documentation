@@ -145,7 +145,7 @@
         (conf-set 'foc-sl-erpm 100000) ; Encoder only
 
         (conf-set 'foc-offsets-cal-mode 4) ; Auto-cal
-        (conf-dc-cal-set nil nil nil 0 0 0 000) ; No voltage offsets
+        (conf-dc-cal-set nil nil nil 0 0 0 0 0 0) ; No voltage offsets
 
         (conf-set 'm-motor-temp-sens-type 4)
         (sleep 1.0) ; Wait for temp fault

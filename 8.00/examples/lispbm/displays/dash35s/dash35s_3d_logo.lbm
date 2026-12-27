@@ -1,3 +1,4 @@
+; @hw Express
 ; The VESC logo as a solid shape in front of a sunset for the Dash35S, with three
 ; lights that move around it. Its parts fly in from the sun one after the other, and
 ; vanish into it again after a while. The rotation, the lighting and the sorting are done in

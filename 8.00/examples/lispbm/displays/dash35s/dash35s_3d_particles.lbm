@@ -1,3 +1,4 @@
+; @hw Express
 ; The VESC logo made of about 1000 glowing dots for the Dash35S. The dots fly apart and
 ; form a sphere, a galaxy or a ring, and come back together as the logo. LispBM moves
 ; every dot and writes its pixels to the image in every frame.

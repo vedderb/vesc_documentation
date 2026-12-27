@@ -2,23 +2,23 @@
 
 ## Introduction
 
-The VESC Express firmware provides interfaces to control WiFi connectivity , as
-well as APIs to allow the VESC to function as a TCP client, including managing
+The VESC Express firmware provides interfaces to control WiFi connectivity, as
+well as APIs to allow the VESC Express to function as a TCP client, including managing
 TCP connections and sending and receiving data over said connections.
 
 ## Configuring WiFi and TCP scripting
 
-To be able to use the APIs, the VESC needs to be configured to be in Station
-Mode. This is done by first connecting your VESC to VESC tool and then going to
+To be able to use the APIs, the VESC Express needs to be configured to be in Station
+Mode. This is done by first connecting it to VESC Tool and then going to
 **VESC Express** > **WiFi** and setting **WiFi Mode** to **Station**. Don't
 forget to write the value and rebooting after editing it for the change to take
 effect!
 
-All of these extensions throw an `eval_error` if the VESC is not configured to be in
+All of these extensions throw an `eval_error` if the VESC Express is not configured to be in
 **Station Mode**.
 
-**Note** that the VESC can only be connected to a single WiFi network at a time, so
-**if you're using WiFi connectivity to connect to VESC tool, your connection will
+**Note** that the VESC Express can only be connected to a single WiFi network at a time, so
+**if you're using WiFi connectivity to connect to VESC Tool, your connection will
 be broken if a script changes or disconnects from the current network** using
 [`wifi-connect`](#wifi-connect) or [`wifi-disconnect`](#wifi-disconnect). This
 also means that the `wifi-connect` extension has the same behavior as
@@ -93,7 +93,7 @@ Example that scans the available network on all WiFi channels:
 **Note** that this function will throw an `eval_error` if you call it while the
 VESC is connecting (you can test for this by checking if
 [`wifi-status`](#wifi-status) returns `'connecting`). You therefore need to
-first call wifi-disconnect before calling this function. If you want the VESC to
+first call wifi-disconnect before calling this function. If you want the VESC Express to
 resume attempting to connect to the previously configured network after scanning
 you can use [`wifi-connect-last`](#wifi-connect-last). Here is an example where
 automatic reconnection was configured beforehand. We first disconnects and
@@ -121,7 +121,7 @@ Connect to the specificed WiFi network. `ssid` should be a string and
 doesn't have a password. `wait-flag` is optional and should either be the
 symbol `'wait` or `'no-wait`, defaulting to `'wait` (see below).
 
-On success `true` is returned. The VESC is then fully connected to the network
+On success `true` is returned. The VESC Express is then fully connected to the network
 and you're able to immediately open TCP connections using
 [`tcp-connect`](#tcp-connect). The symbol `'wrong-password` is returned if the
 password was incorrect or the SSID didn't exist. Other errors result in `nil`
@@ -129,7 +129,7 @@ being returned. The mechanism for detecting authentication failures
 unfortunately isn't that reliable, so you may want to retry when receiving `nil`
 to be sure.
 
-Note that a negative returned result doesn't always mean that the VESC isn't
+Note that a negative returned result doesn't always mean that the VESC Express isn't
 connected. See [`wifi-auto-reconnect`](#wifi-auto-reconnect).
 
 > [!IMPORTANT]
@@ -169,7 +169,7 @@ eventually.
 
 Connect to the wifi network set by the last call to
 [`wifi-disconnect`](#wifi-disconnect), or if it hasn't been called yet, the
-network configured in the VESC config.
+network configured in the settings of the VESC Express.
 
 The optional `wait-flag` argument has the same behavior as in
 [`wifi-disconnect`](#wifi-disconnect).
@@ -186,7 +186,7 @@ The optional `wait-flag` argument has the same behavior as in
 (wifi-disconnect)
 ```
 
-Disconnect from the currently connected network, leaving the VESC entirely
+Disconnect from the currently connected network, leaving the VESC Express entirely
 unconnected. This function always returns `true`.
 
 This sets a flag internally which disables automatic reconnection, separate from
@@ -223,14 +223,14 @@ Query the current network connection status. The status is returned as one of
 the following symbols: `'connected`, `'connecting`, or `'disconnected`. The
 difference between the `'connecting` and `'disconnected` states is honestly kind
 of ill-defined currently...
-However, `'connected` always means the VESC is connected to a WiFi network and
+However, `'connected` always means the VESC Express is connected to a WiFi network and
 ready for TCP connections to be opened.
 
 This function gives the same result as entering the `hw_status` command into the
 VESC Terminal in VESC Tool and looking at the **WIFI Connected** and
 **WIFI Connecting** fields.
 
-Example where the VESC is currently connected to a network:
+Example where the VESC Express is currently connected to a network:
 ```clj
 (wifi-status)
 > connected
@@ -259,7 +259,7 @@ failed for some unknown reason. The `wifi-connect` extension would then return
 on the second try, you've got an inconsistency between the result reported by
 `wifi-connect` and the actual connection status. **In conclusion: when you
 disable automatic reconnections it is guaranteed that if `wifi-connect` returns
-`nil` or `wrong-password`, then the VESC isn't connected to a WiFi network, and
+`nil` or `wrong-password`, then the VESC Express isn't connected to a WiFi network, and
 never will be unless the lbm code takes action.**
 
 If you disable automatic reconnecting it *is crucial* that you have set up an
@@ -323,7 +323,7 @@ returned.
 
 The socket must be closed at some point with [`tcp-close`](#tcp-close) for the
 allocated resources to be freed, even if the remote has already disconnected.
-Restarting the VESC has the same behavior as closing all open sockets (TODO:
+Restarting the VESC Express has the same behavior as closing all open sockets (TODO:
 verify this).
 
 Example where we open a connection with the server under `example.com`.
@@ -504,11 +504,11 @@ be runnable without any modifications, as example.com is a real domain:
 
 ## Events
 This module defines the event `event-wifi-disconnect`, which is fired whenever
-the VESC has disconnected from the WiFi network **and the internal WiFi module
+the VESC Express has disconnected from the WiFi network **and the internal WiFi module
 has decided to not automatically attempt to reconnect**. This means that this
 event will fire more often whenever automatic reconnection has been disabled
 using [`wifi-auto-reconnect`](#wifi-auto-reconnect). If this event is received,
-it's guaranteed (i hope...) that the VESC is not connected and will never
+it's guaranteed (i hope...) that the VESC Express is not connected and will never
 reconnect unless the lbm code takes action, *regardless* of the current setting
 of `wifi-auto-reconnect`.
 
