@@ -24,11 +24,11 @@ The download is the ZIP file that GitHub makes of the branch `main`. GitHub writ
 
 The website has no copy of the pages. It gets them from a VESC Tool that runs on the server without a window:
 
-1. `vesc_tool --helpServer` downloads this repository when it starts, and looks for something newer every hour.
+1. `vesc_tool --helpServer` asks GitHub for the newest commit when it starts and then every 5 minutes, and downloads this repository when there is a newer one.
 2. It makes web pages of the Markdown files, and answers searches in the same way as the help panel.
 3. The website asks it for the pages and shows them in its own design.
 
-What is pushed to `main` is therefore on the website within an hour. The help texts of the settings and the search are parts of VESC Tool, so changes in them need a new VESC Tool on the server.
+What is pushed to `main` is therefore on the website within some minutes. The help texts of the settings and the search are parts of VESC Tool, so changes in them need a new VESC Tool on the server.
 
 ## Versions
 
