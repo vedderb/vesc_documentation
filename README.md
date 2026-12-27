@@ -55,7 +55,7 @@ There is one branch, `main`, with a folder for each version of VESC Tool and the
 | `encoders`, `faults`, `can` | Position sensors, fault codes and the CAN-bus |
 | `data-analysis`, `lispbm` | The pages of VESC Tool for data and for LispBM scripts |
 | `examples/lispbm`, `examples/qml` | The examples, in a folder for each subject |
-| `reference/lispbm` | The LispBM reference. `README.md` and `express_*.md` describe the extensions of the firmware, for motor controllers and the VESC Express. The rest comes from [LispBM](https://github.com/vedderb/lispBM). |
+| `reference/lispbm` | The LispBM reference. `README.md` and `express_*.md` describe the extensions of the firmware, for motor controllers and the VESC Express. The rest is about LispBM itself and comes from the copy of it in `bldc`, on the branch of that version. |
 
 The help shows some things that are not in this repository:
 
@@ -89,7 +89,7 @@ sources: the files and functions that the page describes
 
 **Pictures** are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme. The ones in `reference/lispbm/images` are different: LispBM makes them from the code in its documentation, so don't edit them here.
 
-**The LispBM reference** needs a heading for each extension that is added to `bldc` or `vesc_express`, as the editor finds the functions by their headings. `update_reference.sh` copies the parts that come from LispBM, so changes in them belong there.
+**The LispBM reference** needs a heading for each extension that is added to `bldc` or `vesc_express`, as the editor finds the functions by their headings. `update_reference.sh` in the folder of a version copies the parts that come from LispBM, so changes in them belong in [LispBM](https://github.com/vedderb/lispBM). It takes them from `bldc` on GitHub: from the release branch of that version, such as `release_8_00`, or from `master` when there is none yet. Another branch can be given, such as `./update_reference.sh lc-hfi`.
 
 **Examples** make local variables with `var` inside `{ }`, and give threads a stack of at least 150. The comment `; @hw Express` at the top tells the editor that a script is for the VESC Express, and `; @hw ESC Express` that it is for both platforms.
 
