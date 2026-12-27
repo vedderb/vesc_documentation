@@ -1,7 +1,7 @@
 ---
 title: Motor Analysis
 keywords: motor analysis, motor comparison, compare motors, efficiency, losses, copper loss, kv, top speed, required voltage, field weakening, mtpa, gearing, gear ratio, range, wh/km, torque, power, propeller, sweep, motor calculator
-sources: vesc_tool pages/pagemotorcomparison.cpp, pages/pagemotorcomparison.h MotorData, examples/qml/MotorComparisonModel.qml
+sources: vesc_tool pages/pagemotorcomparison.cpp, pages/pagemotorcomparison.h MotorData, examples/qml/motor/MotorComparisonModel.qml
 ---
 
 # Motor Analysis
@@ -84,7 +84,7 @@ If **VBus Min** is higher than the voltage of your battery under load, the motor
 
 ## Your own load
 
-The **Script** tab runs a QML file that decides RPM and torque for each point, for example from the speed and weight of a vehicle. Start from the example **MotorComparisonModel.qml** under **VESC Dev Tools > QML Scripting > Examples**, which explains each function. Save it as a file, choose it here and press the play button next to it.
+The **Script** tab runs a QML file that decides RPM and torque for each point, for example from the speed and weight of a vehicle. Start from the example **MotorComparisonModel.qml** under **VESC Dev Tools > QML Scripting > Examples**, in the folder **motor**, which explains each function. Save it as a file, choose it here and press the play button next to it.
 
 ## Problems
 

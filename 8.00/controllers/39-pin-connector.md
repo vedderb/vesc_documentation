@@ -473,4 +473,4 @@ The pins, the Express and the library are the same on all three. They differ in 
 
 The package VL Bike 39P for the motor controller is a complete solution for an electric motorcycle that uses this connector, together with a display. It needs VL IO 39P on the Express, as the scripts on this page do.
 
-The **Examples** tab of the Lisp page has drive modes as scripts to start from: `drive_modes_39pin.lbm` takes the mode from switches of the 39-pin connector, `drive_modes_button.lbm` steps through the modes with a button on ADC2, and `drive_modes_can.lbm` takes the mode from a display or another device on the CAN-bus.
+The folder **vehicles** in the **Examples** tab of the LispBM page has drive modes as scripts to start from: `drive_modes_39pin.lbm` takes the mode from switches of the 39-pin connector, `drive_modes_button.lbm` steps through the modes with a button on ADC2, and `drive_modes_can.lbm` takes the mode from a display or another device on the CAN-bus.

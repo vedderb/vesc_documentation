@@ -42,9 +42,7 @@ There is also touchpanel support for many common touchpanels. The touchscreen su
 
 [Touchpanel Drivers](express_touch.md)
 
-Code examples for many of the display and touch panel drivers can be found here  
-
-[Code Examples](https://github.com/vedderb/vesc_express/blob/main/lbm_examples)
+There are code examples for many of the display and touch panel drivers in the folder *displays* of the LispBM examples in VESC Tool.
 
 **TTF Font Renderer for Display Driver**  
 
@@ -2997,6 +2995,141 @@ Enable or disable decoding of the VESC Protocol on the CAN-bus. By default it is
 
 ---
 
+## Second CAN-bus
+
+---
+
+Hardware with an ESP32-C6 or ESP32-S31 has a second CAN-controller, which these functions use. It needs a CAN-transceiver of its own. The functions work as those for the first CAN-bus, and the first one keeps running as usual. The example *can1_to_can2_wired_test* sends frames between both.
+
+Received frames can also be handled with events:
+
+```clj
+(event-enable 'event-can2-sid)  ; -> (event-can2-sid . (id . data))
+(event-enable 'event-can2-eid)  ; -> (event-can2-eid . (id . data))
+```
+
+---
+
+#### can2-start
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(can2-start pin-tx pin-rx optBaud)
+```
+
+Start or restart the second CAN-bus on *pin-tx* and *pin-rx*. The optional argument optBaud is the baud rate in kbit/s, which can be 10, 20, 50, 75, 100, 125, 250, 500 (default) or 1000. Returns true, or an error if it can't be started.
+
+```clj
+(can2-start 4 5 500)
+```
+
+---
+
+#### can2-stop
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(can2-stop)
+```
+
+Stop the second CAN-bus.
+
+---
+
+#### can2-use-vesc
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(can2-use-vesc use-vesc)
+```
+
+Enable or disable decoding of the VESC Protocol on the second CAN-bus. The same as [can-use-vesc](#can-use-vesc) for the first one.
+
+---
+
+#### can2-send-sid
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(can2-send-sid id data)
+```
+
+Send a frame with a standard ID on the second CAN-bus. *data* is a list or a [byte array](#byte-arrays) with up to 8 bytes.
+
+```clj
+(can2-send-sid 0x123 [0xAA 0x11 0x15])
+```
+
+---
+
+#### can2-send-eid
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(can2-send-eid id data)
+```
+
+Same as [can2-send-sid](#can2-send-sid), but sends a frame with an extended ID.
+
+---
+
+#### can2-recv-sid
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(can2-recv-sid optTimeout)
+```
+
+Block the current thread until a frame with a standard ID arrives on the second CAN-bus. Returns `(id data)`, or the symbol timeout when nothing came within optTimeout seconds.
+
+---
+
+#### can2-recv-eid
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(can2-recv-eid optTimeout)
+```
+
+Same as [can2-recv-sid](#can2-recv-sid), but waits for a frame with an extended ID.
+
+---
+
+#### can2-send-buffer
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(can2-send-buffer id data optSendType)
+```
+
+Send a byte array with up to 500 bytes to the device with *id* on the second CAN-bus, with the VESC Protocol. The device processes it as a packet from VESC Tool. optSendType tells where the reply goes, and is 2 by default, which means that there is none.
+
+---
+
 ## CAN Messages
 
 ---
@@ -4994,7 +5127,21 @@ Same as eeprom-store-f, but store number as i32 instead of float.
 (eeprom-read-i addr)
 ```
 
-Same as eeprom-read-i, but read number as i32 instead of float.
+Same as eeprom-read-f, but read number as i32 instead of float.
+
+---
+
+#### eeprom-erase
+
+| Platforms | Firmware |
+|---|---|
+| Express | 6.06+ |
+
+```clj
+(eeprom-erase addr)
+```
+
+Erase the number at *addr*. After that eeprom-read-f and eeprom-read-i return nil for it, as before anything was stored.
 
 ---
 
@@ -6012,6 +6159,9 @@ Possible events to register are
 (event-enable 'event-ble-rx) ; -> (event-ble-rx handle data)
 (event-enable 'event-wifi-disconnect) ; -> ('event-wifi-disconnect reason from-extension)
 (event-enable 'event-esp-now-rx) ; -> (event-esp-now-rx src des data rssi)
+(event-enable 'event-touch-int) ; -> (event-touch-int driver pressed x y strength track-id)
+(event-enable 'event-can2-sid) ; -> (event-can2-sid . (id . data)), see Second CAN-bus
+(event-enable 'event-can2-eid) ; -> (event-can2-eid . (id . data))
 ```
 
 The CAN-frames arrive whenever data is received on the CAN-bus and data-rx is received for example when data is sent from a Qml-script in VESC Tool.
@@ -6053,6 +6203,11 @@ for details.
 
 **event-esp-now-rx**  
 This event is sent when ESP-NOW data is received.
+
+**event-touch-int** (Express exclusive)  
+This event is sent when a touchscreen is touched or released. Read the
+[touchscreen docs](express_touch.md#touch-events)
+for details.
 
 ---
 
@@ -7554,6 +7709,34 @@ This is only needed if you connect a memory card manually to hardware that does 
 ```
 
 Connect NAND-flash memory on pin-mosi, pin-miso, pin-sck and pin-cs. The optional argument optSpiSpeed can be used to specify the SPI speed (default 20000 Hz). Returns true on success, nil otherwise.
+
+---
+
+#### f-connect-storage
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(f-connect-storage)
+```
+
+Use the part of the internal flash that some hardware has for files, instead of an SD-card. It is formatted the first time. Returns true, or an error if it can't be used. After that the other file functions work on it. Only available on hardware that has this storage.
+
+---
+
+#### f-storage-info
+
+| Platforms | Firmware |
+|---|---|
+| Express | 7.00+ |
+
+```clj
+(f-storage-info)
+```
+
+Returns the free and the total size of the internal storage in bytes as the list `(free total)`. [f-connect-storage](#f-connect-storage) has to be used first.
 
 ---
 

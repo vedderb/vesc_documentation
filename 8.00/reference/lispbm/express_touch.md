@@ -1,81 +1,122 @@
 # Documentation for touch library 
 
-The following touch extensions are available:
+Only one touch driver can be loaded at a time. Loading another one replaces it.
 
-1. `touch-load-cst816s`
-2. `touch-load-gt911`
-3. `touch-load-cst9217`
-4. `touch-load-cst836u`
-5. `touch-load-xpt2046`
-6. `touch-read`
-7. `touch-apply-transforms`
-8. `touch-delete`
+## Drivers for I2C
 
-## Quick Start (I2C Controllers)
+These functions all have the same arguments:
 
-Use this for CST816S, GT911, CST9217, and CST836U:
+* `sda`, `scl`: I2C pins
+* `rst`: reset pin, or -1 if it is not connected
+* `int`: interrupt pin, or -1 if it is not connected. [Touch events](#touch-events) need it.
+* `width`, `height`: resolution of the touch panel
+* `optFreq`: optional I2C frequency, 400000 by default
 
-```clj
-(touch-load-cst816s sda scl rst int width height [i2c-freq])
-```
-
-Arguments:
-
-1. `sda`, `scl`: I2C pins
-2. `rst`: reset pin, or `-1` if not used
-3. `int`: interrupt pin, or `-1` if not used
-4. `width`, `height`: touch panel resolution
-5. `i2c-freq` (optional): I2C frequency, default is `400000`
-
-For other I2C controllers, use their matching loader with the same argument pattern:
+They return true when the driver was loaded, and an error otherwise. Example for a round display with 240 * 240 pixels:
 
 ```clj
-(touch-load-gt911 sda scl rst int width height [i2c-freq])
-(touch-load-cst9217 sda scl rst int width height [i2c-freq])
-(touch-load-cst836u sda scl rst int width height [i2c-freq])
+(touch-load-cst816s 4 5 1 0 240 240)
 ```
 
-## Quick Start (SPI - XPT2046)
+### `touch-load-cst816s`
 
 ```clj
-(touch-load-xpt2046 spi-host mosi miso sclk cs int width height [spi-freq])
+(touch-load-cst816s sda scl rst int width height optFreq)
 ```
 
-`spi-host` is typically `1` (SPI2_HOST) or `2` (SPI3_HOST, if available on your target).
+Load the driver for the CST816S, which is connected over I2C.
 
-## Reading Touch Data
+### `touch-load-cst836u`
+
+```clj
+(touch-load-cst836u sda scl rst int width height optFreq)
+```
+
+Load the driver for the CST836U, which is connected over I2C.
+
+### `touch-load-cst9217`
+
+```clj
+(touch-load-cst9217 sda scl rst int width height optFreq)
+```
+
+Load the driver for the CST9217, which is connected over I2C.
+
+### `touch-load-gt911`
+
+```clj
+(touch-load-gt911 sda scl rst int width height optFreq)
+```
+
+Load the driver for the GT911, which is connected over I2C.
+
+### `touch-load-axs15231`
+
+```clj
+(touch-load-axs15231 sda scl rst int width height optFreq)
+```
+
+Load the driver for the AXS15231, which is connected over I2C. It is the controller that is built into displays with the AXS15231.
+
+### `touch-load-axs5106`
+
+```clj
+(touch-load-axs5106 sda scl rst int width height optFreq)
+```
+
+Load the driver for the AXS5106, which is connected over I2C.
+
+## Drivers for SPI
+
+### `touch-load-xpt2046`
+
+```clj
+(touch-load-xpt2046 spi-host mosi miso sclk cs int width height optFreq)
+```
+
+Load the driver for the XPT2046, which is used for resistive touch panels. `spi-host` is 1 for SPI2 or 2 for SPI3, if the ESP32 has it. `int` can be -1 if it is not connected. The other arguments are the same as for the I2C drivers.
+
+## Reading the Touch Panel
+
+### `touch-read`
 
 ```clj
 (touch-read)
 ```
 
-Return value:
+Returns `(x y strength track-id)`, or nil when the panel is not touched. The coordinates are in pixels.
 
-1. `nil`: no touch point
-2. `(x y strength track-id)`: one active touch point
+```clj
+(loopwhile t {
+        (var pos (touch-read))
+        (if pos (print (list "x" (ix pos 0) "y" (ix pos 1))))
+        (sleep 0.02)
+})
+```
 
-In real projects, use either polling (`touch-read` in a loop) or interrupt events.
+### `touch-read-all`
 
-## Axis and Orientation Setup
+```clj
+(touch-read-all)
+```
 
-Use this to match touch coordinates to display orientation:
+Returns a list with all points that are touched, for controllers that support more than one. Each of them is `(x y strength track-id)`, and `track-id` tells which finger it is. Returns nil when the panel is not touched.
+
+### `touch-apply-transforms`
 
 ```clj
 (touch-apply-transforms swap-xy mirror-x mirror-y)
 ```
 
-Each argument is `0` or `1`.
+Match the coordinates of the touch panel to the orientation of the display. Each argument is 0 or 1. Start with `(touch-apply-transforms 0 0 0)` and try the combinations until the coordinates are right. The driver must be loaded first.
 
-Start with:
+### `touch-delete`
 
 ```clj
-(touch-apply-transforms 0 0 0)
+(touch-delete)
 ```
 
-Then test combinations until touch coordinates match your screen orientation.
-
-For esp_lcd-based controllers transforms are applied by esp_lcd_touch.
-For CST836U transforms are applied in the local driver layer with the same Lisp API.
+Remove the touch driver and release its pins.
 
 ## Touch Events
 
@@ -92,19 +133,11 @@ Event format:
 (event-touch-int driver-symbol pressed x y strength track-id)
 ```
 
-`driver-symbol` is one of: `cst816s`, `gt911`, `cst9217`, `cst836u`, `xpt2046`, `axs15231`.
+`driver-symbol` is one of: `cst816s`, `gt911`, `cst9217`, `cst836u`, `xpt2046`, `axs15231`, `axs5106`. `pressed` is true while the panel is touched and nil when it is released.
 
-## How the CST816S Example Works
+## Examples
 
-The example in `lbm_examples/tinygfx/cst816s_touch_events.lisp` does three things:
-
-1. Loads the driver with board pins and panel size.
-2. Applies coordinate transforms.
-3. Shows both usage styles:
-   - Polling with `touch-read`
-   - Event-driven handling with `event-touch-int`
-
-Inside the event handler, it stores the latest X/Y values and prints only when `pressed` is true. That keeps logs useful instead of flooding the terminal.
+There are examples for several touch panels under *displays* in the examples of VESC Tool. *cst816s_touch_events* shows both ways to use a panel: `touch-read` in a loop, and events that arrive when it is touched.
 
 ## Easy Way to Port a New Touch Driver
 

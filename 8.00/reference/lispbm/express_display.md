@@ -353,3 +353,90 @@ Example:
 ```clj
 (disp-load-gc9a01 6 5 19 -1 7 40)
 ```
+
+## st7789a
+
+* Resolution: 320 * 240
+* Colors: 16Bit
+* Interface: SPI
+
+Compatible with all image formats supported by the graphics library.
+
+### disp-load-st7789a
+
+```clj
+(disp-load-st7789a gpio-sd0 gpio-clk gpio-cs gpio-reset gpio-dc spi-mhz)
+```
+
+Loads the st7789a driver using SPI on the pins `gpio-sd0` and `gpio-clk`. `gpio-dc` selects between commands and data. `gpio-reset` and `gpio-cs` can be -1 if they are not connected. `spi-mhz` can be up to 80.
+
+## jd9853
+
+* Resolution: 320 * 172
+* Colors: 16Bit
+* Interface: SPI
+
+Compatible with all image formats supported by the graphics library.
+
+### disp-load-jd9853
+
+```clj
+(disp-load-jd9853 gpio-sd0 gpio-clk gpio-cs gpio-reset gpio-dc spi-mhz)
+```
+
+Loads the jd9853 driver using SPI on the pins `gpio-sd0` and `gpio-clk`. `gpio-dc` selects between commands and data. `gpio-reset` can be -1 if it is not connected. `spi-mhz` can be up to 40.
+
+## jd9165
+
+* Resolution: 1024 * 600
+* Colors: 16Bit
+* Interface: MIPI DSI
+
+Compatible with all image formats supported by the graphics library.
+
+### disp-load-jd9165
+
+```clj
+(disp-load-jd9165 gpio-reset lane-mbps)
+```
+
+Loads the jd9165 driver. The display is connected to the MIPI DSI interface of the ESP32-P4, which has pins of its own. `gpio-reset` can be -1 if it is not connected, and `lane-mbps` is the speed of each data lane in Mbit/s.
+
+## st7701
+
+* Resolution: 480 * 800
+* Colors: 16Bit
+* Interface: MIPI DSI
+
+Compatible with all image formats supported by the graphics library.
+
+### disp-load-st7701
+
+```clj
+(disp-load-st7701 gpio-reset lane-mbps)
+```
+
+Loads the st7701 driver. The display is connected to the MIPI DSI interface of the ESP32-P4, which has pins of its own. `gpio-reset` can be -1 if it is not connected, and `lane-mbps` is the speed of each data lane in Mbit/s.
+
+# Commands and Orientation
+
+These functions are available after a driver that has them was loaded:
+
+* ext-disp-orientation: ili9341, st7789, st7789a, st7735, ili9488, axs15231, gc9a01, sh8601, jd9853, jd9165 and st7701
+* ext-disp-cmd: the same except st7701, and sh8501b, ssd1351 and icna3306
+
+### ext-disp-orientation
+
+```clj
+(ext-disp-orientation orientation)
+```
+
+Rotate the display. `orientation` is 0, 1, 2 or 3. On the jd9165, 1 mirrors the picture along x, 2 along y and 3 does both.
+
+### ext-disp-cmd
+
+```clj
+(ext-disp-cmd command optPar1 ... optParN)
+```
+
+Send a command with optional parameters to the display controller. All of them are bytes. The commands are described in the datasheet of the controller.

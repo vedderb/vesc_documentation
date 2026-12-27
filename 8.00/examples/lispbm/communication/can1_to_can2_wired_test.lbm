@@ -1,0 +1,44 @@
+; @hw Express
+; Send frames on the first CAN-bus and receive them on the second one. Connect CANH to CANH and CANL to CANL of both.
+; Only the ESP32-C6 and ESP32-S31 have a second CAN-bus.
+
+(def can1-tx 3)
+(def can1-rx 4)
+(def can2-tx 7)
+(def can2-rx 8)
+(def baud 500) ; For the second one. The first one uses the baud rate from the settings, so both must be the same.
+(def test-id 291)
+
+(can-stop)
+(can2-stop)
+
+(can-start can1-tx can1-rx)
+(can2-start can2-tx can2-rx baud)
+
+; Only frames from this script
+(can-use-vesc nil)
+(can2-use-vesc nil)
+
+(defun send-loop () {
+        (var count 0)
+        (loopwhile t {
+                (var data (list count 170 85 1 2 3 4 5))
+                (can-send-sid test-id data)
+                (print (list 'can1-sent test-id data))
+                (setq count (mod (+ count 1) 256))
+                (sleep 0.2)
+        })
+})
+
+(defun receive-loop ()
+    (loopwhile t {
+            (var frame (can2-recv-sid 1.0))
+            (if (eq frame 'timeout)
+                (print "Nothing received on the second CAN-bus")
+                (print (list 'can2-received frame))
+            )
+    })
+)
+
+(spawn 150 send-loop)
+(spawn 150 receive-loop)

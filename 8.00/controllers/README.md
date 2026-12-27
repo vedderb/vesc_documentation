@@ -66,7 +66,7 @@ The name that VESC Tool shows, and the highest voltage that the firmware accepts
 - **VESC Maxim, Maxim+, Pronto and Duet** have Wi-Fi and Bluetooth built in, as there is a VESC Express in them.
 - **VESC Minim, Classic, Classic+ and Duet XS** do not. They can get it with the VESC Nanolog, which also adds storage for logs.
 
-A VESC Express also runs scripts of its own, which can use its pins for sensors, switches and more. The page about the [pins of the VESC Express](vesc-express-pins.md) shows which are free and how to use them.
+A VESC Express also runs scripts of its own, which can use its pins for sensors, switches and more. The page about the [pins of the VESC Express](vesc-express-pins.md) shows which are free and how to use them. They can also use [Bluetooth](../lispbm/bluetooth.md), for example for a game controller.
 
 ## VESC Minim
 
@@ -130,6 +130,7 @@ A VESC Express also runs scripts of its own, which can use its pins for sensors,
 - 5 V output with 1 A, and a 12 V output with 0.8 A that can be switched
 - [XT90](xt90.md) for the battery, 5.5 mm bullet connectors for the motors and JST-PH for the rest
 - Power button included
+- A script on the VESC Express can [drive a small vehicle with an Xbox controller](../lispbm/bluetooth.md#driving-with-an-xbox-controller)
 
 ## VESC Duet XS
 

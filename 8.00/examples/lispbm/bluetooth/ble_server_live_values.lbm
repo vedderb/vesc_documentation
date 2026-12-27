@@ -1,0 +1,43 @@
+; @hw Express
+; Send the battery voltage, the battery power and the temperature of the motor controller to a phone. The values can be shown
+; with an app for testing Bluetooth, such as nRF Connect: connect to "VESC Values", open the service that starts with
+; 7a3c0001 and turn on the notifications of its value. The app shows it as text when UTF-8 is selected.
+;
+; Under VESC Express > Bluetooth, set Bluetooth Mode LBM to Server, BLE Service Capacity to 1 and BLE Characteristic
+; and Descriptor Capacity to 1. Write the settings and restart the VESC Express. The motor controller must send CAN
+; status messages 1, 4 and 5, which are selected in App Settings > General.
+;
+; Everyone who is in range can read the values.
+
+(def service-uuid [0x7a 0x3c 0x00 0x01 0x5b 0x1e 0x4f 0x0a 0x9d 0x21 0x6c 0x44 0x18 0xe2 0x90 0x37])
+(def value-uuid [0x7a 0x3c 0x00 0x02 0x5b 0x1e 0x4f 0x0a 0x9d 0x21 0x6c 0x44 0x18 0xe2 0x90 0x37])
+
+(ble-set-name "VESC Values")
+(ble-start-app)
+(map ble-remove-service (reverse (ble-get-services))) ; From the last time that the script was started
+
+(def handles (ble-add-service service-uuid `(
+            (
+                (uuid . ,value-uuid)
+                (prop . (prop-read prop-notify))
+                (max-len . 40)
+            )
+)))
+(def value-handle (ix handles 1))
+
+(defun send-values (id) {
+        (var text (str-merge
+                (str-from-n (canget-vin id) "%.1f V  ")
+                (str-from-n (* (canget-vin id) (canget-current-in id)) "%.0f W  ")
+                (str-from-n (canget-temp-fet id) "%.0f C")
+        ))
+        ; This also sends the value to the phone when it asked for that. The text is sent without the zero at its end.
+        ; An error only means that it did not arrive.
+        (trap (ble-attr-set-value value-handle (buf-resize text -1 'copy)))
+})
+
+(loopwhile t {
+        (var devices (can-list-devs)) ; Those that send status messages
+        (if devices (send-values (car devices)))
+        (sleep 0.5)
+})

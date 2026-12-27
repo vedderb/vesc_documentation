@@ -1,6 +1,6 @@
 ---
 title: LispBM Scripting overview
-keywords: lispbm, lisp, script, scripting, program the controller, own code, custom code, editor, script editor, code editor, upload, stream, erase, read code, autorun, start on boot, console, repl, binding plot, variables, examples, recent files, file size, keyboard commands, keyboard shortcuts, hotkeys, keys, font size, autocomplete, auto-complete, documentation of a function, go to definition, rename, comment, indent
+keywords: lispbm, lisp, script, scripting, program the controller, own code, custom code, editor, script editor, code editor, upload, stream, erase, read code, autorun, start on boot, console, repl, binding plot, variables, examples, example folders, recent files, file size, keyboard commands, keyboard shortcuts, hotkeys, keys, font size, autocomplete, auto-complete, documentation of a function, go to definition, rename, comment, indent
 sources: vesc_tool pages/pagelisp.cpp createUploadMenu on_checkButton_clicked on_infoButton_clicked autoRunBox simulateBox replHelpButton docShortcut, QCodeEditor/src/internal/QCodeEditor.cpp runEmbeddedTriggered runWindowTriggered renameTriggered, widgets/scripteditor.cpp runPartTriggered
 ---
 
@@ -14,6 +14,7 @@ The page **VESC Dev Tools > LispBM Scripting** is an editor for LispBM scripts. 
 | [Checking the code](checking.md) | Mistakes that are underlined while typing, and the list of all problems of a program |
 | [Bytecode](bytecode.md) | Functions that are compiled on upload, so that they run faster |
 | [C code in LispBM scripts](c-code.md) | Writing or pasting C, which is translated to LispBM |
+| [Bluetooth in LispBM scripts](bluetooth.md) | Connecting to a game controller, a sensor or a phone, and driving with an Xbox controller |
 | [LispBM in other editors](other-editors.md) | The check, documentation and completion in VS Code, Neovim and others, and on the command line |
 
 ## Uploading and running
@@ -42,7 +43,7 @@ These are the tabs below the editor:
 
 - The **Console** shows what the script prints. In the line below it, the REPL runs what is typed on the device, or in the simulation with **Simulate** checked. It suggests symbols and shows their documentation as the editor does, with what the open file defines. The button at the end of that line prints the available commands.
 - The **Binding Plot** reads and plots the global variables of the running script, and the [Experiment Plot](../data-analysis/experiment-plot.md) shows what the script sends with `plot-send-points`.
-- **Recent** and **Examples** open files that were used before and example scripts.
+- **Recent** and **Examples** open files that were used before and example scripts. The examples are in folders. The filter finds them in all folders.
 
 ## Finding and changing names
 

@@ -1,0 +1,317 @@
+; @hw Express
+; Drive a small vehicle with an Xbox controller. The vehicle steers by driving its two motors at different speeds.
+; This runs on the VESC Express in the VESC Duet. It also works on other VESC Express hardware that is connected to
+; two motor controllers over the CAN-bus. The help page LispBM > Bluetooth describes how to use it.
+;
+; Right trigger: forward    Left trigger: backward    Left stick: steer
+;
+; 1. Lift the wheels off the ground for the first test.
+; 2. Set up both motors, with Invert Motor Direction so that both drive forward with a positive duty cycle.
+; 3. Upload this script to the VESC Express. The first time it enables Bluetooth for LispBM and asks for a restart.
+; 4. Hold the pair button of the controller until its light flashes fast. The script finds the controller and
+;    remembers it, so later it is enough to turn it on. Run (forget-controller) to pair another one.
+;
+; The controller must have Bluetooth Low Energy, as those of the Xbox Series X and S do. Older ones with Bluetooth
+; have it from firmware 5.
+
+(def motor-ids nil) ; CAN IDs of the left and the right motor, such as '(10 11). nil takes the two that are found.
+(def max-duty 0.2) ; Duty cycle at full throttle. Start with a low value.
+(def steering 0.5) ; Difference between the motors with the stick all the way to the side, 0.0 to 1.0
+(def ramp-time 0.5) ; Seconds from standing still to full throttle and back
+(def deadband 0.1) ; How far the stick can be from the center without steering
+
+(def throttle 0.0) ; -1.0 to 1.0
+(def steer 0.0) ; -1.0 to 1.0, right is positive
+(def connection nil)
+(def last-answer 0) ; When something came from the controller
+(def report-handle 0) ; The sticks and buttons
+(def question-handle 0) ; Something that can be read at any time to see if the controller is there
+
+@const-start
+
+(defun clamp (v low high)
+    (cond ((< v low) low) ((> v high) high) (t v))
+)
+
+; ---- Motors ----
+
+(defun ramp (now target) {
+        (var step (/ 0.02 ramp-time))
+        (+ now (clamp (- target now) (- step) step))
+})
+
+(defun motor-loop () {
+        (var left 0.0)
+        (var right 0.0)
+        (loopwhile t {
+                (var left-target 0.0)
+                (var right-target 0.0)
+                ; Without an answer from the controller the vehicle stops
+                (if (and connection (< (secs-since last-answer) 0.5)) {
+                        (setq left-target (+ throttle (* steer steering)))
+                        (setq right-target (- throttle (* steer steering)))
+                        ; At full throttle the inner motor gets slower instead
+                        (var over (- (+ (abs throttle) (abs (* steer steering))) 1.0))
+                        (if (> over 0.0) {
+                                (setq over (if (> throttle 0.0) over (- over)))
+                                (setq left-target (- left-target over))
+                                (setq right-target (- right-target over))
+                        })
+                })
+                (setq left (ramp left left-target))
+                (setq right (ramp right right-target))
+                ; When nothing is sent the motors are released after the timeout in the app settings
+                (if (or connection (!= left 0.0) (!= right 0.0)) {
+                        (canset-duty (ix motor-ids 0) (* left max-duty))
+                        (canset-duty (ix motor-ids 1) (* right max-duty))
+                })
+                (sleep 0.02)
+        })
+})
+
+(defun find-motors () {
+        (loopwhile (< (length motor-ids) 2) {
+                (print "Looking for the motors...")
+                (setq motor-ids (can-scan))
+        })
+        (if (> (length motor-ids) 2)
+            (exit-error (list "Set motor-ids in the script. Devices on the CAN-bus:" motor-ids))
+        )
+        (print (list "CAN IDs of the left and right motor:" motor-ids))
+})
+
+; ---- Controller ----
+
+; The report of an Xbox controller, with all numbers starting with the low byte:
+; Byte 0 to 7: left stick x and y, right stick x and y, 0 to 65535. Left and up are 0.
+; Byte 8 to 11: left and right trigger, 0 to 1023
+; Byte 12: directional pad, 0 when it is not pressed and then 1 to 8 clockwise from up
+; Byte 13: buttons A 0x01, B 0x02, X 0x08, Y 0x10, LB 0x40, RB 0x80
+(defun read-report (data) {
+        (var left (/ (bufget-u16 data 8 'little-endian) 1023.0))
+        (var right (/ (bufget-u16 data 10 'little-endian) 1023.0))
+        (var x (/ (- (bufget-u16 data 0 'little-endian) 32768) 32768.0))
+        (setq throttle (clamp (- right left) -1.0 1.0))
+        (setq steer (cond
+                ((> x deadband) (/ (- x deadband) (- 1.0 deadband)))
+                ((< x (- deadband)) (/ (+ x deadband) (- 1.0 deadband)))
+                (t 0.0)
+        ))
+})
+
+; Bluetooth devices tell what they are when they can be found. 0x03c4 is a gamepad.
+(defun is-gamepad (data) {
+        (var pos 0)
+        (var res nil)
+        (loopwhile (< (+ pos 3) (buflen data)) {
+                (if (and (= (bufget-u8 data (+ pos 1)) 0x19)
+                        (= (bufget-u16 data (+ pos 2) 'little-endian) 0x03c4))
+                    (setq res t)
+                )
+                (setq pos (+ pos (bufget-u8 data pos) 1))
+        })
+        res
+})
+
+(defun forget-controller () {
+        (nvs-write "gamepad" [0])
+        (print "The next controller that is found gets paired")
+        (ble-client-connect nil)
+})
+
+(defun saved-controller () {
+        (var address (nvs-read "gamepad"))
+        (if (and address (= (buflen address) 6)) address nil)
+})
+
+; Returns the address and its type
+(defun find-controller () {
+        (var saved (saved-controller))
+        (var found nil)
+        (print (if saved
+                "Turn on the controller"
+                "Hold the pair button of the controller until its light flashes fast"
+        ))
+        (loopwhile (not found)
+            ; This is not possible yet when the VESC Express has just started
+            (if (eq (ble-client-scan 10000) t) {
+                    (var start (systime))
+                    (loopwhile (and (not found) (< (secs-since start) 10.5)) {
+                            (var event (ble-client-event))
+                            (cond
+                                ((not event) (sleep 0.01))
+                                ((and (eq (car event) 'ble-scan-result)
+                                        (if saved (eq (ix event 1) saved) (is-gamepad (ix event 4))))
+                                    (setq found (list (ix event 1) (ix event 2)))
+                                )
+                            )
+                    })
+                    } (sleep 1.0)
+        ))
+        found
+})
+
+(defun check (result)
+    (if (not (eq result t)) (exit-error (list 'request-failed result)))
+)
+
+(defun next-event () {
+        (var start (systime))
+        (var event (ble-client-event))
+        (loopwhile (not event) {
+                (if (> (secs-since start) 15.0) (exit-error 'no-answer))
+                (sleep 0.01)
+                (setq event (ble-client-event))
+        })
+        (if (eq (car event) 'ble-disconnected) (exit-error event))
+        event
+})
+
+; The result of a request. All results have the status at the same place, and 0 means that it worked.
+(defun wait-for (kind) {
+        (var event (next-event))
+        (loopwhile (not (eq (car event) kind)) (setq event (next-event)))
+        event
+})
+
+(defun wait-ok (kind) {
+        (var event (wait-for kind))
+        (if (!= (ix event 2) 0) (exit-error event))
+        event
+})
+
+; Everything of one kind that a discovery finds
+(defun discover (result kind) {
+        (check result)
+        (var res nil)
+        (var event (next-event))
+        (loopwhile (not (eq (car event) 'ble-procedure-done)) {
+                (if (eq (car event) kind) (setq res (cons event res)))
+                (setq event (next-event))
+        })
+        (if (!= (ix event 2) 0) (exit-error event))
+        (reverse res)
+})
+
+(defun connect () {
+        (var controller (find-controller))
+        (print "Connecting...")
+        ; 3: pair without a PIN, t: keep the keys for the next time
+        (check (ble-client-connect (ix controller 0) (ix controller 1) 10000 3 t))
+        (var handle (ix (wait-ok 'ble-connect-result) 1))
+        (var security (wait-for 'ble-security-result))
+        (if (!= (ix security 2) 0) {
+                ; The controller was paired with something else after this, so it has to be paired again
+                (ble-client-security handle 'forget)
+                (if (saved-controller) (nvs-write "gamepad" [0]))
+                (exit-error security)
+        })
+        (check (ble-client-exchange-mtu handle))
+        (wait-ok 'ble-mtu-result)
+        (find-report handle)
+        (if (not (saved-controller)) (nvs-write "gamepad" (ix controller 0)))
+        (setq last-answer (systime))
+        (setq connection handle)
+})
+
+; Look for the report with the sticks and buttons, and ask the controller to send it when it changes
+(defun find-report (handle) {
+        (var service nil)
+        (var services (discover (ble-client-discover-services handle) 'ble-service))
+        (loopforeach s services
+            (if (eq (ix s 3) [0x18 0x12]) (setq service s)) ; Human interface device
+        )
+        (if (not service) (exit-error 'not-a-gamepad))
+
+        (var chars (discover
+                (ble-client-discover-chars (ix service 1) (ix service 2) handle) 'ble-characteristic
+        ))
+        (setq report-handle 0)
+        (looprange i 0 (length chars) {
+                (var chr (ix chars i))
+                (if (and (= report-handle 0) (eq (ix chr 4) [0x2a 0x4d])) { ; Report
+                        (var last (if (< (+ i 1) (length chars)) (- (ix (ix chars (+ i 1)) 2) 1) (ix service 2)))
+                        (var reference nil)
+                        (var switch nil)
+                        (var descriptors (discover
+                                (ble-client-discover-descriptors (ix chr 1) last handle) 'ble-descriptor
+                        ))
+                        (loopforeach d descriptors {
+                                (if (eq (ix d 2) [0x29 0x08]) (setq reference (ix d 1))) ; Number and type of the report
+                                (if (eq (ix d 2) [0x29 0x02]) (setq switch (ix d 1))) ; Turns the messages on
+                        })
+                        (if (and reference switch) {
+                                (check (ble-client-read reference handle))
+                                (if (eq (ix (wait-ok 'ble-read-result) 3) [1 1]) { ; Report 1, input
+                                        (check (ble-client-subscribe switch 1 handle))
+                                        (wait-ok 'ble-write-result)
+                                        (setq report-handle (ix chr 1))
+                                        (setq question-handle reference)
+                                })
+                        })
+                })
+        })
+        (if (= report-handle 0) (exit-error 'no-report))
+})
+
+; Only returns with an error, such as when the controller is turned off
+(defun use-controller () {
+        (connect)
+        (print "Ready")
+        (var lost (ble-client-dropped))
+        (var last-question (systime))
+        (loopwhile t {
+                (var event (ble-client-event))
+                (loopwhile event {
+                        (cond
+                            ((eq (car event) 'ble-disconnected) (exit-error event))
+                            ((and (eq (car event) 'ble-notification) (= (ix event 1) report-handle) (= (ix event 2) 0)) {
+                                    (read-report (ix event 3))
+                                    (setq last-answer (systime))
+                            })
+                            ((and (eq (car event) 'ble-read-result) (= (ix event 2) 0))
+                                (setq last-answer (systime))
+                            )
+                        )
+                        (setq event (ble-client-event))
+                })
+                ; That a trigger was released can be in a lost event
+                (if (!= (ble-client-dropped) lost) (exit-error 'events-lost))
+                ; The controller sends nothing while the sticks do not move. It takes seconds until the connection
+                ; is given up, so ask for something to see earlier that the controller is out of reach.
+                (if (> (secs-since last-question) 0.15) {
+                        (ble-client-read question-handle connection)
+                        (setq last-question (systime))
+                })
+                (sleep 0.01)
+        })
+})
+
+(defun disconnect () {
+        (setq connection nil)
+        (setq throttle 0.0)
+        (setq steer 0.0)
+        (ble-client-connect nil)
+        (var start (systime))
+        (loopwhile (and (ble-client-connect t) (< (secs-since start) 5.0)) (sleep 0.05))
+        (loopwhile (ble-client-event) nil) ; What is left from before
+})
+
+(defun main () {
+        (var role (conf-get 'ble-mode-lbm)) ; 0: off, 1: server, 2: client, 3: both
+        (if (< role 2) {
+                (conf-set 'ble-mode-lbm (+ role 2))
+                (conf-store)
+                (exit-error "Bluetooth is enabled for LispBM now. Restart the VESC Express.")
+        })
+        (find-motors)
+        (spawn 150 motor-loop)
+        (loopwhile t {
+                (disconnect) ; A connection stays when a script is stopped
+                (print (trap (use-controller)))
+        })
+})
+
+@const-end
+
+(spawn 300 main)

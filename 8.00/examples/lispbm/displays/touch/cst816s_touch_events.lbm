@@ -1,0 +1,31 @@
+; @hw Express
+; Print where a CST816S touch panel is touched. There are two ways to use a touch panel, and this shows both:
+; - Events, which come by themselves when the panel is touched, moved over and released.
+; - touch-read, which returns the position at any time.
+;
+; The pins are those of a display with 320 * 170 pixels. Change them for other hardware.
+
+(touch-load-cst816s 47 48 17 21 320 170) ; SDA, SCL, reset, interrupt, width, height
+(touch-apply-transforms 0 0 0) ; Swap x and y, mirror x, mirror y
+
+(defun touch-events ()
+    (loopwhile t
+        (recv
+            ((event-touch-int cst816s (? pressed) (? x) (? y) (? strength) (? track-id))
+                (if pressed
+                    (print (list "Event: touched at" x y))
+                    (print "Event: released")
+            ))
+            (_ nil)
+        )
+    )
+)
+
+(event-register-handler (spawn 150 touch-events))
+(event-enable 'event-touch-int)
+
+(loopwhile t {
+        (var pos (touch-read))
+        (if pos (print (list "Read: touched at" (ix pos 0) (ix pos 1))))
+        (sleep 0.5)
+})

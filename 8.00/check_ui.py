@@ -50,7 +50,12 @@ for f in (glob.glob(ROOT + "/*.cpp") + glob.glob(ROOT + "/pages/*.cpp") + glob.g
           glob.glob(ROOT + "/llm/*.cpp") + glob.glob(ROOT + "/mobile/*.qml") + glob.glob(ROOT + "/res/qml/*.qml") +
           [WS + "/vesc_pkg/mt6701_config/ui.qml"]):
     texts.update(norm(m) for m in re.findall(r'"((?:[^"\\\n]|\\.)*)"', read(f)))
-texts.update(norm(os.path.basename(f)) for f in glob.glob(HERE + "/examples/qml/*"))
+for f in glob.glob(HERE + "/examples/*/**", recursive=True):
+    # The examples as the lists show them, and as they are called in a text
+    texts.update((norm(os.path.basename(f)), norm(os.path.splitext(os.path.basename(f))[0])))
+for e in ET.parse(WS + "/vesc_express/main/config/settings.xml").getroot().iter():
+    if e.tag in ("longName", "enumNames", "subgroupName"):
+        texts.add(norm(e.text or ""))
 for f in glob.glob(WS + "/vesc_pkg/*/pkgdesc.qml"):
     texts.update(norm(m) for m in re.findall(r'pkgName: "([^"]*)"', read(f)))
 
@@ -301,7 +306,7 @@ FACTS = [
     ("encoders/connections.md", "3.3 V for AS5047, AS5X47U and MA782", "../bldc/encoder/encoder.c", r"(SENSOR_PORT_3V3\(\);[\s\S]*){3}"),
     ("encoders/connections.md", "around 1.65 V that goes 1 V up and down", "@conf", r"<m_encoder_sin_amp>[\s\S]*?<valDouble>1</valDouble>[\s\S]*?<m_encoder_sin_offset>[\s\S]*?<valDouble>1\.65</valDouble>"),
     ("encoders/setup.md", "`(get-adc 20)` for sin and `(get-adc 21)` for cos", "../bldc/lispBM/lispif_vesc_extensions.c", r"case 20: return lbm_enc_float\(ENCODER_SIN_VOLTS\);\s*case 21: return lbm_enc_float\(ENCODER_COS_VOLTS\);"),
-    ("encoders/setup.md", "stores the table with `appy-error-map` and turns it on", "@examples/lispbm/test_encoder.lbm", r"defun appy-error-map \(\)[\s\S]*?\(enc-corr-en 1\)\s*\(conf-store\)"),
+    ("encoders/setup.md", "stores the table with `appy-error-map` and turns it on", "@examples/lispbm/encoders/test_encoder.lbm", r"defun appy-error-map \(\)[\s\S]*?\(enc-corr-en 1\)\s*\(conf-store\)"),
     ("controllers/minim.md", "less than 0.05 s after", "../bldc/hwconf/vesc/minim/hw_minim_core.c", r"if \(time > 0\.05\)"),
     ("controllers/vesc-express-pins.md", "The number can be 0 to 4 and is the same as the GPIO", "../vesc_express/main/hwconf/hw.h", r"HW_ADC_CH0\s+ADC_CHANNEL_0\b[\s\S]*HW_ADC_CH4\s+ADC_CHANNEL_4\b"),
     ("controllers/vesc-express-pins.md", "The number of bits is 2 to 14, and 10 when it is left out", "../vesc_express/main/lispif_vesc_extensions.c", r"int bits = 10;[\s\S]{0,120}bits < 2 \|\| bits > 14"),

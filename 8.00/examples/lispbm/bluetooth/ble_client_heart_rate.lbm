@@ -1,0 +1,149 @@
+; @hw Express
+; Read the heart rate from a chest strap or a watch over Bluetooth. This shows all steps to get values from a device
+; that does not need pairing: scan, connect, find the value and subscribe to it.
+;
+; Set Bluetooth Mode LBM to Client under VESC Express > Bluetooth, write the settings and restart the VESC Express.
+; Other sensors, such as those for speed and cadence, work in the same way with other numbers for the service and the
+; value. They are listed in the Bluetooth Assigned Numbers.
+
+(def service-uuid [0x18 0x0d]) ; Heart rate
+(def value-uuid [0x2a 0x37]) ; Heart rate measurement
+
+(def heart-rate 0) ; Beats per minute, or 0 when there is no connection
+
+@const-start
+
+(defun next-event () {
+        (var start (systime))
+        (var event (ble-client-event))
+        (loopwhile (not event) {
+                (if (> (secs-since start) 15.0) (exit-error 'no-answer))
+                (sleep 0.01)
+                (setq event (ble-client-event))
+        })
+        (if (eq (car event) 'ble-disconnected) (exit-error event))
+        event
+})
+
+; A request returns t when it was started, and the result comes as an event later
+(defun check (result)
+    (if (not (eq result t)) (exit-error (list 'request-failed result)))
+)
+
+(defun wait-ok (kind) {
+        (var event (next-event))
+        (loopwhile (not (eq (car event) kind)) (setq event (next-event)))
+        (if (!= (ix event 2) 0) (exit-error event))
+        event
+})
+
+; Everything of one kind that a discovery finds
+(defun discover (result kind) {
+        (check result)
+        (var res nil)
+        (var event (next-event))
+        (loopwhile (not (eq (car event) 'ble-procedure-done)) {
+                (if (eq (car event) kind) (setq res (cons event res)))
+                (setq event (next-event))
+        })
+        (if (!= (ix event 2) 0) (exit-error event))
+        (reverse res)
+})
+
+; The one with this UUID, which is at position pos of the event
+(defun find-uuid (events uuid pos) {
+        (var res nil)
+        (loopforeach e events (if (and (not res) (eq (ix e pos) uuid)) (setq res e)))
+        (if (not res) (exit-error (list 'not-found uuid)))
+        res
+})
+
+; Bluetooth devices send a list of their services when they can be found, with the low byte first. The types 2 and 3
+; are for services with a short number.
+(defun has-service (data) {
+        (var pos 0)
+        (var res nil)
+        (loopwhile (< (+ pos 1) (buflen data)) {
+                (var len (bufget-u8 data pos))
+                (var type (bufget-u8 data (+ pos 1)))
+                (var end (+ pos len 1))
+                (setq pos (+ pos 2))
+                (loopwhile (and (or (= type 2) (= type 3)) (< pos end) (< (+ pos 1) (buflen data))) {
+                        (if (= (bufget-u16 data pos 'little-endian) (bufget-u16 service-uuid 0)) (setq res t))
+                        (setq pos (+ pos 2))
+                })
+                (setq pos end)
+        })
+        res
+})
+
+(defun find-sensor () {
+        (print "Looking for the sensor...")
+        (var found nil)
+        (check (ble-client-scan 10000))
+        (loopwhile (not found) {
+                (var event (next-event))
+                (cond
+                    ((eq (car event) 'ble-scan-done) (exit-error 'no-sensor-found))
+                    ((and (eq (car event) 'ble-scan-result) (has-service (ix event 4))) (setq found event))
+                )
+        })
+        found
+})
+
+(defun connect () {
+        (var sensor (find-sensor))
+        (check (ble-client-connect (ix sensor 1) (ix sensor 2)))
+        (wait-ok 'ble-connect-result)
+        (print "Connected")
+
+        (var service (find-uuid (discover (ble-client-discover-services) 'ble-service) service-uuid 3))
+        (var chars (discover (ble-client-discover-chars (ix service 1) (ix service 2)) 'ble-characteristic))
+        (var value (find-uuid chars value-uuid 4))
+
+        ; The descriptors of the value end where the next one starts
+        (var end (ix service 2))
+        (loopforeach c chars
+            (if (and (> (ix c 2) (ix value 1)) (<= (ix c 2) end)) (setq end (- (ix c 2) 1)))
+        )
+        (var descriptors (discover (ble-client-discover-descriptors (ix value 1) end) 'ble-descriptor))
+        (var switch (find-uuid descriptors [0x29 0x02] 2)) ; Turns the messages on
+        (check (ble-client-subscribe (ix switch 1) 1))
+        (wait-ok 'ble-write-result)
+})
+
+(defun disconnect () {
+        (setq heart-rate 0)
+        (ble-client-connect nil)
+        (var start (systime))
+        (loopwhile (and (ble-client-connect t) (< (secs-since start) 5.0)) (sleep 0.05))
+        (loopwhile (ble-client-event) nil) ; What is left from before
+})
+
+(defun use-sensor () {
+        (connect)
+        (loopwhile t {
+                (var event (next-event))
+                (if (and (eq (car event) 'ble-notification) (= (ix event 2) 0)) {
+                        (var data (ix event 3))
+                        ; The lowest bit of the first byte tells if the number has one or two bytes
+                        (setq heart-rate (if (= (bitwise-and (bufget-u8 data 0) 1) 0)
+                                (bufget-u8 data 1)
+                                (bufget-u16 data 1 'little-endian)
+                        ))
+                        (print (list "Heart rate:" heart-rate))
+                })
+        })
+})
+
+(defun main ()
+    (loopwhile t {
+            (disconnect) ; A connection stays when a script is stopped
+            (print (trap (use-sensor)))
+            (sleep 2)
+    })
+)
+
+@const-end
+
+(spawn 200 main)

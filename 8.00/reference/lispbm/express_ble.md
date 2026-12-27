@@ -82,10 +82,10 @@ allocations, but the shared BLE host and controller still use memory.
 
 ## Quick start: custom server
 
-Additional standalone scripts are available in
-[lbm_examples/ble_scripting](https://github.com/vedderb/vesc_express/tree/main/lbm_examples/ble_scripting), including
-scanning, connection and discovery, raw advertising packets, explicit CCCDs,
-and incoming write events.
+The folder *bluetooth* in the LispBM examples of VESC Tool has complete scripts:
+live values for a phone, a remote control for music, reading a heart rate
+sensor, game controllers, raw advertising packets, explicit CCCDs and incoming
+write events.
 
 Enable the server role, set service capacity to at least 1 and attribute capacity
 to at least 1, then save and reboot. This example exposes one readable,
@@ -629,19 +629,8 @@ limits. An exchange does not guarantee an MTU of 256.
 
 ### Discovery
 
-```text
-(ble-client-discover-services [connection])
-(ble-client-discover-chars start-handle end-handle [connection])
-(ble-client-discover-descriptors value-handle end-handle [connection])
-```
-
-Service discovery returns all primary services. Characteristic discovery uses
-an inclusive range, normally the start and end handles reported for a service.
-Descriptor discovery starts after the characteristic value handle. Its end must
-be the handle before the next characteristic declaration, or the service end
-for the last characteristic.
-
-Each procedure emits zero or more discovery records followed by
+Discovery finds the services of a peer, then the characteristics of a service,
+and then the descriptors of a characteristic. Each procedure emits zero or more discovery records followed by
 `ble-procedure-done`. Its operation code is 4 for services, 5 for characteristics,
 and 6 for descriptors. Completion status 0 means discovery succeeded.
 
@@ -649,23 +638,66 @@ Characteristic records contain both the value handle and declaration handle.
 Use the **value handle** for reading and writing. Discover the CCCD for
 subscriptions instead of assuming a numeric offset.
 
-### `ble-client-read` and `ble-client-read-long`
+#### `ble-client-discover-services`
+
+```text
+(ble-client-discover-services [connection])
+```
+
+Discover all primary services. Each of them gives an event:
+
+```text
+(ble-service start-handle end-handle uuid-array)
+```
+
+#### `ble-client-discover-chars`
+
+```text
+(ble-client-discover-chars start-handle end-handle [connection])
+```
+
+Discover the characteristics in an inclusive range of handles, normally the
+start and end handles reported for a service. Each of them gives an event:
+
+```text
+(ble-characteristic value-handle declaration-handle properties uuid-array)
+```
+
+#### `ble-client-discover-descriptors`
+
+```text
+(ble-client-discover-descriptors value-handle end-handle [connection])
+```
+
+Discover the descriptors of a characteristic, which come after its value handle.
+`end-handle` must be the handle before the declaration of the next
+characteristic, or the end of the service for the last one. Each descriptor
+gives an event:
+
+```text
+(ble-descriptor handle uuid-array)
+```
+
+### `ble-client-read`
 
 ```text
 (ble-client-read attribute-handle [connection])
+```
+
+Read a characteristic or descriptor with one ordinary ATT read, which returns at
+most `MTU - 1` bytes. It does not automatically read the remainder of a longer
+value. The value comes with the event `ble-read-result`. Check its status before
+using the value.
+
+### `ble-client-read-long`
+
+```text
 (ble-client-read-long attribute-handle [connection])
 ```
 
-`ble-client-read` performs one ordinary ATT read and returns at most `MTU - 1`
-value bytes. It does not automatically read the remainder of a longer value.
-
-`ble-client-read-long` reads from offset zero and assembles up to 512 bytes
-through the ATT long-read procedure. Use it for values such as HID report maps.
-It emits one final `ble-read-result`, containing the complete assembled value on
-success or an empty array on error.
-
-Both operations report completion through `ble-read-result`. Check its status
-before using the value.
+Read a value of up to 512 bytes, such as a HID report map, with the ATT long-read
+procedure. The event `ble-read-result` comes once at the end, with the complete
+value on success or an empty array on error.
 
 ### `ble-client-write`
 
@@ -1107,6 +1139,13 @@ reports into key, mouse, or controller events. The script must interpret them.
 
 Wait for each procedure's completion before starting the next. Keep one client
 event consumer and monitor `ble-client-dropped` throughout discovery and use.
+
+The example *ble_hid_gamepad* does all of this for game controllers and prints
+their buttons. *ble_xbox_duet* drives a vehicle with an Xbox controller. Both
+find the controller by themselves: they scan until a gamepad is in pairing mode,
+which has the appearance `0x03c4` in its advertising data, and store its address
+with `nvs-write` once it is connected. Later they connect when that address is
+seen again.
 
 ## Troubleshooting
 

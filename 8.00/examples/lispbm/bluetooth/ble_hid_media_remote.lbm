@@ -1,0 +1,72 @@
+; @hw Express
+; Control the music on a phone with buttons on the handlebar. The phone sees the VESC Express as a Bluetooth remote
+; control, so that no app is needed.
+;
+; 1. Connect each button between its pin and GND. The pins below are free on the VESC Duet, where they are on the GPS
+;    connector. The help page Pins of the VESC Express shows those of other hardware.
+; 2. Under VESC Express > Bluetooth, set Bluetooth Mode LBM to Server, BLE Service Capacity to 1 and BLE
+;    Characteristic and Descriptor Capacity to 5. Write the settings and restart the VESC Express.
+; 3. Run this script and pair the phone with "Handlebar Remote" in its Bluetooth settings.
+
+(def pin-play 20) ; Press for play and pause, hold for the next track
+(def pin-volume 21) ; Press for louder, hold for quieter
+
+; The bits of the report
+(def key-play 0x01)
+(def key-next 0x02)
+(def key-louder 0x04)
+(def key-quieter 0x08)
+
+; This describes the report to the phone: one bit for each key
+(def report-map [
+        0x05 0x0c ; Usage page: consumer, which has the keys for media
+        0x09 0x01 ; Usage: consumer control
+        0xa1 0x01 ; Start of the collection
+        0x15 0x00 ; Lowest value: 0
+        0x25 0x01 ; Highest value: 1
+        0x75 0x01 ; One bit for each key
+        0x95 0x04 ; Four keys
+        0x09 0xcd ; Play and pause
+        0x09 0xb5 ; Next track
+        0x09 0xe9 ; Louder
+        0x09 0xea ; Quieter
+        0x81 0x02 ; Input
+        0x95 0x04 ; Four bits that are not used
+        0x81 0x03 ; Input that stays the same
+        0xc0 ; End of the collection
+])
+
+(ble-set-name "Handlebar Remote")
+(ble-start-app)
+(map ble-remove-service (reverse (ble-get-services))) ; From the last time that the script was started
+
+(def handles (ble-hid-add-service report-map '((0 1 1)))) ; One input report with one byte
+(def report-handle (ix handles 4))
+
+(defun press-key (key) {
+        (var report (bufcreate 1))
+        (bufset-u8 report 0 key)
+        (trap (ble-attr-set-value report-handle report)) ; An error only means that it did not arrive
+        (sleep 0.05)
+        (trap (ble-attr-set-value report-handle [0]))
+})
+
+(defun button-loop (pin key-short key-long) {
+        (gpio-configure pin 'pin-mode-in-pu)
+        (loopwhile t {
+                (if (= (gpio-read pin) 0) {
+                        (var start (systime))
+                        (loopwhile (and (= (gpio-read pin) 0) (< (secs-since start) 0.5)) (sleep 0.02))
+                        (press-key (if (< (secs-since start) 0.5) key-short key-long))
+                        ; Wait until it is released, and repeat the volume while it is held
+                        (loopwhile (= (gpio-read pin) 0) {
+                                (sleep 0.2)
+                                (if (and (= key-long key-quieter) (= (gpio-read pin) 0)) (press-key key-long))
+                        })
+                })
+                (sleep 0.02)
+        })
+})
+
+(spawn 150 button-loop pin-play key-play key-next)
+(spawn 150 button-loop pin-volume key-louder key-quieter)

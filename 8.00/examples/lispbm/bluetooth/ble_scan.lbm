@@ -1,0 +1,62 @@
+; @hw Express
+; List the Bluetooth devices that are in range for 5 seconds, with their name, signal strength in dBm, address and
+; address type.
+;
+; Set Bluetooth Mode LBM to Client under VESC Express > Bluetooth, write the settings and restart the VESC Express.
+
+(def devices nil) ; Address, address type, signal strength and name
+
+; The data that a device advertises has fields with a length, a type and the content. This returns the content of
+; a field as text, or nil when the field is not there.
+(defun get-text (data type) {
+        (var pos 0)
+        (var res nil)
+        (loopwhile (< (+ pos 1) (buflen data)) {
+                (var len (bufget-u8 data pos))
+                (if (and (= (bufget-u8 data (+ pos 1)) type) (<= (+ pos len) (- (buflen data) 1))) {
+                        (setq res (bufcreate len))
+                        (bufclear res) ; Text ends with a zero
+                        (bufcpy res 0 data (+ pos 2) (- len 1))
+                })
+                (setq pos (+ pos len 1))
+        })
+        res
+})
+
+(defun find-device (address) {
+        (var res nil)
+        (loopforeach d devices (if (eq (ix d 0) address) (setq res d)))
+        res
+})
+
+; Many devices send their name in a second message, so there can be two results for each of them
+(defun add-result (address type rssi data) {
+        (var device (find-device address))
+        (var name (or (get-text data 0x09) (get-text data 0x08))) ; Complete or shortened name
+        (if (not device) {
+                (setq device (list address type rssi "no name"))
+                (setq devices (cons device devices))
+        })
+        (if name (setix device 3 name))
+})
+
+(def result (ble-client-scan 5000))
+
+(if (eq result t) {
+        (print "Scanning...")
+        (var scanning t)
+        (loopwhile scanning {
+                (var event (ble-client-event))
+                (match event
+                    ((ble-scan-result (? address) (? type) (? rssi) (? data)) (add-result address type rssi data))
+                    ((ble-scan-done (? reason)) (setq scanning nil))
+                    (nil (sleep 0.01))
+                    (_ nil)
+                )
+        })
+        ; The one with the strongest signal comes first
+        (loopforeach d (sort (fn (a b) (> (ix a 2) (ix b 2))) devices)
+            (print (list (ix d 3) (ix d 2) "dBm address" (ix d 0) "type" (ix d 1)))
+        )
+        } (print (list 'scan-error result))
+)
