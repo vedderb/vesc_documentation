@@ -6,7 +6,7 @@ draw_images.py --check  only says which pictures differ from what this script dr
 
 VESC Tool draws them with Qt SVG, which knows SVG Tiny 1.2: no style sheets, markers or filters. The colors are those of
 the dark theme. KnowledgeBase replaces them in the light theme, so a new color for text or boxes has to be added there.
-The pictures are 320 wide, which is about the width of the help panel, and have to be in documentation.qrc.
+The pictures are 320 wide, which is about the width of the help panel.
 
 Those of the settings are in SETTINGS. They are compressed and in the XML file itself, as an image with a data URI that every
 version of VESC Tool can show. A new one comes last in the description, and can be moved in the parameter editor of VESC Tool.
@@ -675,7 +675,7 @@ SETTINGS = {
     },
 }
 # In vesc_tool, which is the folder above when the pages are in vesc_tool/documentation
-CONFIG = os.path.join(HERE, ".." if os.path.exists(os.path.join(HERE, "../vesc_tool.pro")) else "../vesc_tool", "res/config/8.00")
+CONFIG = os.path.join(HERE, "../.." if os.path.exists(os.path.join(HERE, "../../vesc_tool.pro")) else "../../vesc_tool", "res/config", os.path.basename(HERE))
 PARAGRAPH = '<p style=" margin-top:12px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;">'
 
 

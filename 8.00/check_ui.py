@@ -3,8 +3,8 @@
 
 check_ui.py [folder of vesc_tool]
 
-The folder is the one above when the pages are in vesc_tool/documentation, and otherwise vesc_tool next to this one. It has to
-be next to bldc, vesc_express and vesc_pkg.
+Without it, it is the vesc_tool that has these pages in documentation/, or the one next to the repository of the documentation.
+It has to be next to bldc, vesc_express and vesc_pkg, all of them with the version that the pages are about.
 
 - Every name in bold has to be a text in the user interface, a setting or a page.
 - Every menu path (A > B > C) has to exist part by part, and settings have to be in the group that the path says.
@@ -20,7 +20,7 @@ import glob, os, re, sys
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ABOVE = os.path.dirname(HERE)
+ABOVE = os.path.dirname(os.path.dirname(HERE))
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ABOVE if os.path.exists(ABOVE + "/vesc_tool.pro") else ABOVE + "/vesc_tool"
 FOLDERS = ("controllers", "data-analysis", "faults", "encoders", "lispbm")
 DOC = os.path.join(HERE, "data-analysis")
@@ -334,25 +334,15 @@ log = read(DOC + "/log-analysis.md").split("Some keys have a meaning:")[1].split
 said = set(re.findall(r"`(\w+)`", log))
 check(keys == said, "log-analysis.md: keys that differ from the code: %s" % (keys ^ said))
 
-# The pages are built into VESC Tool for the help panel
-listed = set(re.findall(r"<file>(.*?)</file>", read(os.path.join(HERE, "documentation.qrc"))))
-there = {os.path.relpath(f, HERE).replace(os.sep, "/") for p in ("*/*.md", "*/img/*", "examples/*/*", "reference/*/*.md", "reference/*/images/*")
-         for f in glob.glob(os.path.join(HERE, p))} | {"version.txt"}
-for f in sorted(listed ^ there):
-    check(False, "documentation.qrc: %s is %s" % (f, "not there" if f in listed else "missing"))
-check(True, "documentation.qrc")
-
-# The pictures: as draw_images.py draws them, embedded, on a page, and with the same pins as the tables
+# The pictures: as draw_images.py draws them, on a page, and with the same pins as the tables
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import draw_images
-embedded = set(re.findall(r"<file>(.*?)</file>", read(HERE + "/documentation.qrc")))
 shown = {os.path.normpath(os.path.join(os.path.relpath(os.path.dirname(f), HERE), src)): alt
          for f in glob.glob(HERE + "/*/*.md") for alt, src in re.findall(r"!\[([^\]]*)\]\(([^)]*)\)", read(f))}
 check(all(shown.values()), "a picture has no description")
-for name in sorted(set(shown) | set(draw_images.PICTURES) | {e for e in embedded if e.endswith(".svg")}):
+for name in sorted(set(shown) | set(draw_images.PICTURES) | {os.path.relpath(f, HERE).replace(os.sep, "/") for f in glob.glob(HERE + "/*/img/*")}):
     check(name in shown, name + " is on no page")
-    check(name in embedded, name + " is not in documentation.qrc")
     check(name in draw_images.PICTURES, name + " is not drawn by draw_images.py")
     if name in draw_images.PICTURES:
         path = os.path.join(HERE, name)
