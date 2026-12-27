@@ -73,4 +73,4 @@ While typing, the editor suggests symbols with their documentation. The suggesti
 
 ## More about LispBM
 
-The functions of the firmware are described in the [LispBM reference](https://github.com/vedderb/bldc/blob/master/lispBM/README.md), which F1 and the suggestions show too. The channel lisp-and-qml-scripting on the unofficial [VESC Discord server](https://discord.gg/JgvV5NwYts) is a place for questions.
+The [functions of the firmware](../reference/lispbm/README.md) and [the language](../reference/lispbm/lbmref.md) are described in the LispBM reference. F1 and the suggestions show the same texts, and the search finds each function by its name. The channel lisp-and-qml-scripting on the unofficial [VESC Discord server](https://discord.gg/JgvV5NwYts) is a place for questions.

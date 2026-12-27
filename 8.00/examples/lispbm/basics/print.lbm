@@ -10,11 +10,11 @@
 )
 
 ; This is how to print the input voltage. See
-; https://github.com/vedderb/bldc/tree/master/lispBM#get-vin
+; https://vesc-project.com/docs/lispbm-reference/various-commands/#get-vin
 (print (get-vin))
 
 ; The string functions can be used to format a string
 ; before printing it. See
-; https://github.com/vedderb/bldc/tree/master/lispBM#string-manipulation
+; https://vesc-project.com/docs/lispbm-reference/string-manipulation/
 (print (str-from-n (get-vin) "Input Voltage: %.2f V"))
 
