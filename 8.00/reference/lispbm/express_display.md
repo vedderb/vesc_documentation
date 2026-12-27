@@ -1,5 +1,4 @@
-
-# Documentation for display drivers
+# Display Drivers
 
 # Introduction
 

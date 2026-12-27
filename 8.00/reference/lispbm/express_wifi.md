@@ -1,4 +1,4 @@
-# Documentation of the WiFi and TCP interfaces for LispBM
+# WiFi and TCP
 
 ## Introduction
 

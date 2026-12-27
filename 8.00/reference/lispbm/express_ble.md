@@ -1,4 +1,4 @@
-# Documentation of the BLE interface for LispBM
+# Bluetooth (BLE)
 
 ## Introduction
 

@@ -1,6 +1,6 @@
 ---
 title: Bluetooth in LispBM scripts
-keywords: bluetooth, ble, bluetooth low energy, xbox, xbox controller, xbox remote, gamepad, game controller, joystick, remote control, wireless remote, pairing, pair, pair button, address, scan, differential steering, tank steering, skid steer, two motors, robot, rover, mower, small vehicle, phone, app, live values, heart rate, media remote, music, hid, server, client, vesc express, duet
+keywords: bluetooth, ble, bluetooth low energy, xbox, xbox controller, xbox remote, gamepad, game controller, joystick, pair button, scan, differential steering, tank steering, skid steer, two motors, robot, rover, mower, small vehicle, phone, live values, heart rate, media remote, music, hid, server, client, vesc express, duet
 sources: vesc_express main/ble/lispif_ble_extensions.c lispif_load_ble_extensions, vesc_express main/config/settings.xml ble_mode_lbm ble_service_capacity ble_chr_descr_capacity, examples/lispbm/bluetooth/ble_xbox_duet.lbm main find-controller use-controller, examples/lispbm/bluetooth/ble_hid_gamepad.lbm
 ---
 

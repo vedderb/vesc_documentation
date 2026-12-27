@@ -1,4 +1,4 @@
-# Documentation for touch library 
+# Touch Panels
 
 Only one touch driver can be loaded at a time. Loading another one replaces it.
 
