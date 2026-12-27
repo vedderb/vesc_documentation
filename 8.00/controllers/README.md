@@ -74,7 +74,7 @@ A VESC Express also runs scripts of its own, which can use its pins for sensors,
 - Battery with 4-22S, rated for 12 to 100 V
 - 72 x 43 x 23 mm, 115 g
 - Encoders: ABI and AS5047
-- 5 V output with 2 A
+- 5 V output with 1.5 A
 - Three outputs for lights and other loads, 1.5 A each, and an input for wheel speed. How to use them is on the page about the [VESC Minim](minim.md).
 - XT60 for the battery, 4 mm bullet connectors for the motor and JST-PH for the rest
 - Power button included
@@ -87,7 +87,7 @@ A VESC Express also runs scripts of its own, which can use its pins for sensors,
 - Classic: 100 x 48 x 19 mm, 153 g
 - Classic+: 107 x 72 x 19 mm, 306 g
 - Encoders: ABI, sin/cos and AS5047
-- 5 V output with 1 A, and a 12 V output with 0.5 A that can be switched
+- 5 V output with 1 A, and a 12 V output with 0.5 A that can be switched. They share one supply: with 0.5 A on the 12 V output, about 0.7 A is left for 5 V.
 - [XT90](xt90.md) for the battery, two of them on the Classic+, and JST-GH for the rest. The bullet connectors for the motor are 5.5 mm on the Classic and 8 mm on the Classic+.
 - Power button included
 
@@ -127,7 +127,7 @@ A VESC Express also runs scripts of its own, which can use its pins for sensors,
 - 134 x 70 x 24 mm, 418 g
 - Hall sensors only. The ABI encoder of VESC Labs works [as hall sensors](../encoders/connections.md#vesc-labs-abi-encoder-as-hall-sensors).
 - VESC Express built in, with Wi-Fi, Bluetooth and 512 MB for logs
-- 5 V output with 1 A, and a 12 V output with 0.8 A that can be switched
+- 5 V output with 1 A, and a 12 V output with 0.8 A that can be switched. They share one supply: with 1 A on 5 V, about 0.3 A is left for the 12 V output.
 - [XT90](xt90.md) for the battery, 5.5 mm bullet connectors for the motors and JST-PH for the rest
 - Power button included
 - A script on the VESC Express can [drive a small vehicle with an Xbox controller](../lispbm/bluetooth.md#driving-with-an-xbox-controller)
@@ -138,6 +138,6 @@ A VESC Express also runs scripts of its own, which can use its pins for sensors,
 - Duet XS 100V: two motors with 50 A each, and 65 A each for 1 minute. Up to 6 kW together. Battery with 6-22S, rated for 15 to 100 V.
 - 87 x 54 x 18 mm, 163 g
 - Hall sensors only. The ABI encoder of VESC Labs works [as hall sensors](../encoders/connections.md#vesc-labs-abi-encoder-as-hall-sensors).
-- 5 V output with 1 A, and a 12 V output with 0.5 A that can be switched
+- 5 V output with 1 A, and a 12 V output with 0.5 A that can be switched. They share one supply: with 0.5 A on the 12 V output, about 0.7 A is left for 5 V.
 - XT90 for the battery, 4 mm bullet connectors for the motors and JST-GH for the rest
 - Power button included
