@@ -180,6 +180,8 @@
         <file>reference/lispbm/dynref.md</file>
         <file>reference/lispbm/express_ble.md</file>
         <file>reference/lispbm/express_display.md</file>
+        <file>reference/lispbm/express_navigation.md</file>
+        <file>reference/lispbm/express_touch.md</file>
         <file>reference/lispbm/express_wifi.md</file>
         <file>reference/lispbm/images/add_one_two.png</file>
         <file>reference/lispbm/images/array_literal.png</file>

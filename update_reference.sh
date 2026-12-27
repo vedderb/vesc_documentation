@@ -1,25 +1,31 @@
 #!/bin/bash
-# Copies the LispBM reference of the firmware into reference/lispbm, from the commits that are checked out in bldc and
-# vesc_express next to this folder. Look at the difference before it is committed: a correction that was only made here is
-# lost, and belongs in those repositories.
+# Copies the parts of the LispBM reference that belong to LispBM into reference/lispbm: the language, the libraries, the images
+# and the fonts, with their pictures. Takes a branch, tag or commit of LBM_REPO, master of vedderb/lispBM by default.
+# README.md and express_*.md are about the extensions of the firmware. They are edited here and are not changed by this.
+# Look at the difference before it is committed, as a correction that was only made here is lost.
 set -e
 cd "$(dirname "$0")"
-B=${BLDC:-../bldc} E=${EXPRESS:-../vesc_express} R=reference/lispbm
+R=reference/lispbm
+repo=${LBM_REPO:-https://github.com/vedderb/lispBM.git}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
 
-git -C "$B" show HEAD:lispBM/README.md > $R/README.md
+git init -q "$tmp"
+git -C "$tmp" fetch -q --depth 1 "$repo" "${1:-master}"
+git -C "$tmp" checkout -q FETCH_HEAD
 for f in lbmref dynref displayref ttfref; do
-    git -C "$B" show HEAD:lispBM/lispBM/doc/$f.md > $R/$f.md
-done
-for d in display wifi ble; do
-    git -C "$E" show HEAD:main/$d/README.md > $R/express_$d.md
+    cp "$tmp/doc/$f.md" $R/
 done
 
-# Only the pictures that the text shows
-rm -rf $R/images
-mkdir $R/images
-grep -ohE '(src="?|\]\()\.?/?images/[^ ">)]+' $R/*.md | sed 's|.*images/||' | sort -u | while read -r f; do
-    git -C "$B" show "HEAD:lispBM/lispBM/doc/images/$f" > "$R/images/$f"
+# Only the pictures that the pages show
+shown=$(grep -ohE '(src="?|\]\()\.?/?images/[^ ">)]+' $R/*.md | sed 's|.*images/||' | sort -u)
+for f in $R/images/*; do
+    grep -qxF "$(basename "$f")" <<< "$shown" || rm "$f"
+done
+for f in $shown; do
+    [ ! -f "$tmp/doc/images/$f" ] || cp "$tmp/doc/images/$f" $R/images/
+    [ -f "$R/images/$f" ] || echo "missing: $R/images/$f"
 done
 
-echo "From bldc $(git -C "$B" log -1 --format='%h (%cs)') and vesc_express $(git -C "$E" log -1 --format='%h (%cs)')"
+echo "From $repo $(git -C "$tmp" log -1 --format='%h (%cs)')"
 git status --short $R

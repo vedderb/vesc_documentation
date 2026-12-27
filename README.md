@@ -8,7 +8,7 @@ The pages, pictures and examples in the help of VESC Tool. The pages are also on
 | `encoders`, `faults`, `can`, `data-analysis` | Position sensors, fault codes, CAN-bus, and the pages of VESC Tool that show data |
 | `lispbm` | The LispBM page of VESC Tool |
 | `examples/lispbm`, `examples/qml` | The examples on the LispBM and QML pages |
-| `reference/lispbm` | The LispBM reference of the firmware, which `update_reference.sh` copies from `bldc` and `vesc_express`. Corrections belong there. |
+| `reference/lispbm` | The LispBM reference. `README.md` and `express_*.md` describe the extensions of the firmware, for controllers and the VESC Express. The rest is from LispBM. |
 
 ## Versions
 
@@ -23,6 +23,7 @@ The pages are Markdown. Each starts with a title, the words that people search f
 
 - VESC is a trademark. Only controllers made by VESC Labs are VESC controllers. Others are VESC-based, and in general it is a motor controller.
 - Pictures are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme.
+- New and changed extensions of `bldc` and `vesc_express` are described in `reference/lispbm`, with a heading for each. The LispBM editor of VESC Tool takes its suggestions and help from there. The language, the libraries, the images and the fonts are described in [LispBM](https://github.com/vedderb/lispBM), and `update_reference.sh` copies them from there.
 - In LispBM examples local variables are made with `var` inside `{ }`, and threads have a stack of at least 150.
 
 ## Checks

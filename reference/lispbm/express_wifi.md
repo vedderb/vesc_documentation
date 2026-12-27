@@ -33,10 +33,10 @@ following capabilities:
 - Querying the current connection status.
 
 **Note**: The
-[ESP-NOW](https://github.com/vedderb/bldc/blob/master/lispBM/README.md#esp-now)
+[ESP-NOW](README.md#esp-now)
 API unfortunately also has some extensions with the `wifi-` prefix. These don't
 really make sense to use while using this WiFi API (apart from maybe
-[`wifi-get-chan`](https://github.com/vedderb/bldc/blob/master/lispBM/README.md#wifi-get-chan)),
+[`wifi-get-chan`](README.md#wifi-get-chan)),
 so you can ignore them for the purposes of this document.
 
 The functions of the TCP API are similarly prefixed with `tcp-` and include the
@@ -513,7 +513,7 @@ reconnect unless the lbm code takes action, *regardless* of the current setting
 of `wifi-auto-reconnect`.
 
 The semantics of this work the same as with
-[normal events](https://github.com/vedderb/bldc/blob/master/lispBM/README.md#events).
+[normal events](README.md#events).
 The event message is of the form
 `('event-wifi-disconnect reason from-extension)`, where `from-extension` is a
 boolean value set to `true` if this disconnect event occurred during a call to

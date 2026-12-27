@@ -116,11 +116,12 @@ for f in pages:
             check(any(map(os.path.exists, paths)), "%s: the source %s does not exist" % (page, word))
             files += "".join(read(p) for p in paths if os.path.isfile(p))
             if word == "lispBM":
-                files += read(repo + "/lispBM/README.md")
+                files += read(HERE + "/reference/lispbm/README.md")
         elif word != "README":
             check(word in files, "%s: %s is not in its source" % (page, word))
 
-for f in sorted(glob.glob(HERE + "/*/*.md")):
+# The language reference is from LispBM, and its links are not checked
+for f in sorted(glob.glob(HERE + "/*/*.md") + [HERE + "/reference/lispbm/README.md"] + glob.glob(HERE + "/reference/lispbm/express_*.md")):
     for link, heading in re.findall(r"\]\((?!http)([^)#]*)(?:#([^)]*))?\)", read(f)):
         to = os.path.normpath(os.path.join(os.path.dirname(f), link)) if link else f
         ok = os.path.exists(to) and (not heading or heading in anchors(to))

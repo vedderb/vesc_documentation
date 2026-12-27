@@ -83,7 +83,7 @@ allocations, but the shared BLE host and controller still use memory.
 ## Quick start: custom server
 
 Additional standalone scripts are available in
-[lbm_examples/ble_scripting](../../lbm_examples/ble_scripting/), including
+[lbm_examples/ble_scripting](https://github.com/vedderb/vesc_express/tree/main/lbm_examples/ble_scripting), including
 scanning, connection and discovery, raw advertising packets, explicit CCCDs,
 and incoming write events.
 
@@ -1130,13 +1130,13 @@ event consumer and monitor `ble-client-dropped` throughout discovery and use.
 
 The behavior documented here is implemented in:
 
-- [lispif_ble_extensions.c](lispif_ble_extensions.c): Lisp argument validation,
+- [lispif_ble_extensions.c](https://github.com/vedderb/vesc_express/blob/main/main/ble/lispif_ble_extensions.c): Lisp argument validation,
   extension availability, return values, and event layouts.
-- [custom_ble.c](custom_ble.c) and [custom_ble.h](custom_ble.h): dynamic services,
+- [custom_ble.c](https://github.com/vedderb/vesc_express/blob/main/main/ble/custom_ble.c) and [custom_ble.h](https://github.com/vedderb/vesc_express/blob/main/main/ble/custom_ble.h): dynamic services,
   HID helper, client procedures, connection limits, and event buffering.
-- [comm_ble.c](../comm_ble.c): shared NimBLE host, built-in VESC transport,
+- [comm_ble.c](https://github.com/vedderb/vesc_express/blob/main/main/comm_ble.c): shared NimBLE host, built-in VESC transport,
   incoming pairing policy, and preferred MTU.
-- [Board build profiles](../../): compiled connection pools and bond persistence.
+- [Board build profiles](https://github.com/vedderb/vesc_express/): compiled connection pools and bond persistence.
 
 The server reserves CCCD resources before starting the shared host so
 notification-capable services can be registered later. Client callbacks copy
@@ -1153,5 +1153,5 @@ Protocol references:
   defines attribute sizes, ATT reads, writes, notifications, and indications.
 - [USB-IF HID specifications and tools](https://usb.org/hid) define report
   descriptors and HID usages.
-- [LispBM language reference](../lispBM/doc/lbmref.md) describes the language,
+- [LispBM language reference](lbmref.md) describes the language,
   byte arrays, and event handling used in the examples.

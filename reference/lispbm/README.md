@@ -12,13 +12,13 @@ This is the VESC-integration of [lispBM](https://github.com/svenssonjoel/lispBM)
 
 ## Language Reference
 
-[LispBM Language Reference](lispBM/doc/lbmref.md)
+[LispBM Language Reference](lbmref.md)
 
 The language reference is probably the most important document to read when working with with LBM. It describes the concepts of the language and, importantly, all basic functions it provides for various operations.
 
 **Libraries**  
 
-[Libraries](lispBM/doc/dynref.md)
+[Libraries](dynref.md)
 
 Most of these are available on ESC and Express. They are loaded dynamically when used the first time.
 
@@ -32,15 +32,15 @@ The display driver allows driving many common displays using SPI, such as the ST
 
 First the driver for the display to use has to be loaded. The supported drivers are documented here  
 
-[Display Drivers](https://github.com/vedderb/vesc_express/blob/main/main/display/README.md)
+[Display Drivers](express_display.md)
 
 Once the driver is loaded, the image extensions can be used to draw to the display. They are described here  
 
-[Image Extensions](lispBM/doc/displayref.md)
+[Image Extensions](displayref.md)
 
 There is also touchpanel support for many common touchpanels. The touchscreen support is described here  
 
-[Touchpanel Drivers](https://github.com/vedderb/vesc_express/blob/main/main/touch/README.md)
+[Touchpanel Drivers](express_touch.md)
 
 Code examples for many of the display and touch panel drivers can be found here  
 
@@ -50,7 +50,7 @@ Code examples for many of the display and touch panel drivers can be found here
 
 LBM supports full TTF font rendering with kerning. The TTF driver is described here  
 
-[TTF Font Renderer](lispBM/doc/ttfref.md)
+[TTF Font Renderer](ttfref.md)
 
 Note: To get the best looking fonts it is possible to build LBM with libfreetype support on desktop. That will give excellent kerning as well as hinting, which is extra important when the font size is small. The font binaries generated on desktop can be imported in VESC Tool and uploaded to the ESP32. For building the repl on desktop with freetype support see here  
 
@@ -58,15 +58,21 @@ Note: To get the best looking fonts it is possible to build LBM with libfreetype
 
 **VESC Express Wifi and TCP**  
 
-[VESC Express Wifi and TCP](https://github.com/vedderb/vesc_express/blob/main/main/wifi/README.md)
+[VESC Express Wifi and TCP](express_wifi.md)
 
 The WiFi and TCP library allows scanning for and connecting to networks as well as creating and managing TCP connections.  
 
 **VESC Express BLE**  
 
-[VESC Express BLE](https://github.com/vedderb/vesc_express/blob/main/main/ble/README.md)
+[VESC Express BLE](express_ble.md)
 
 This library allows creating a custom BLE-server with custom characteristics.  
+
+**Offline Maps**  
+
+Maps from an SD card can be drawn to a display. That is described here  
+
+[Offline Maps](express_navigation.md)
 
 ## VESC-Specific Commands and Extensions
 
@@ -6036,13 +6042,13 @@ This event is sent when the input capture unit ends a period and the next pulse 
 **event-ble-rx** (Express exclusive)  
 This event is sent when a client connected to the Express writes a value to a
 characteristic or descriptor. Read the
-[BLE docs](https://github.com/vedderb/vesc_express/tree/main/main/ble#events)
+[BLE docs](express_ble.md#server-write-events)
 for details.
 
 **event-wifi-disconnect** (Express exclusive)  
 This event is sent when the Express disconnects from the currently connected
 network for any reason. Read the
-[Wi-Fi docs](https://github.com/vedderb/vesc_express/tree/main/main/wifi#events)
+[Wi-Fi docs](express_wifi.md#events)
 for details.
 
 **event-esp-now-rx**  
@@ -6435,7 +6441,7 @@ Native libraries can be used when more performance is needed. They can be create
 
 Up to 10 native libraries can be loaded simultaneously and the recommended way to configure and interact with them is by providing LispBM-extensions from them.
 
-Currently the documentation for native libraries is limited, but there are some examples [in this diretory](c_libs/examples). The interface that can be used in native libraries can be found [in this file](c_libs/vesc_c_if.h).
+Currently the documentation for native libraries is limited, but there are some examples [in this diretory](https://github.com/vedderb/bldc/tree/master/lispBM/c_libs/examples). The interface that can be used in native libraries can be found [in this file](https://github.com/vedderb/bldc/blob/master/lispBM/c_libs/vesc_c_if.h).
 
 ### Features
 
@@ -6485,7 +6491,7 @@ Unload the native library lib. This is done automatically when lispBM is stopped
 
 ### Native Library Example
 
-This example creates an extension called ext-test that takes a number as an argument and returns the number multiplied by 3. The code for it can be found [in this diretory](c_libs/examples/extension).
+This example creates an extension called ext-test that takes a number as an argument and returns the number multiplied by 3. The code for it can be found [in this diretory](https://github.com/vedderb/bldc/tree/master/lispBM/c_libs/examples/extension).
 
 ```clj
 ; When running make in the example directory a file called example.lisp
@@ -7875,7 +7881,7 @@ The returned assoc-list has the following structure:
 )
 ```
 
-The test versions exact semantics depend on which firmware is running on the queried device, but on bldc for instance it is the beta version number. The user commit hash can be configured when you are compiling any of the VESC firmwares yourself, and is useful when you have a separate project that is using any of the VESC firmwares as a dependency, you can then configure it to be the commit of said project. If it was not configured when building it is instead set to `nil`. Unfortunately there is currently no documentation written anywhere for how to set it, [but here are the relevant lines of code in bldc's makefile](../Makefile#L167-L172), and [here they are in vesc_express's CMake configuration](https://github.com/vedderb/vesc_express/blob/main/CMakeLists.txt#L32-L37). Similar [flags exist for vesc_bms_fw](https://github.com/vedderb/vesc_bms_fw/blob/main/Makefile#L32-L37) and [vesc_gpstm](https://github.com/vedderb/vesc_gpstm/blob/main/Makefile#L31-L36).
+The test versions exact semantics depend on which firmware is running on the queried device, but on bldc for instance it is the beta version number. The user commit hash can be configured when you are compiling any of the VESC firmwares yourself, and is useful when you have a separate project that is using any of the VESC firmwares as a dependency, you can then configure it to be the commit of said project. If it was not configured when building it is instead set to `nil`. Unfortunately there is currently no documentation written anywhere for how to set it, [but here are the relevant lines of code in bldc's makefile](https://github.com/vedderb/bldc/blob/master/Makefile#L167-L172), and [here they are in vesc_express's CMake configuration](https://github.com/vedderb/vesc_express/blob/main/CMakeLists.txt#L32-L37). Similar [flags exist for vesc_bms_fw](https://github.com/vedderb/vesc_bms_fw/blob/main/Makefile#L32-L37) and [vesc_gpstm](https://github.com/vedderb/vesc_gpstm/blob/main/Makefile#L31-L36).
 
 Example where we queried a bldc unit with the CAN id 10 running a development build of v6.6 beta 3:
 ```clj
@@ -8720,8 +8726,7 @@ Check if any client (e.g. VESC Tool) is connected over usb. Returns true when co
 
 ## Non-Volatile Storage (NVS) 
 
-The `nvs` and `qml` partition on the ESP32 can be used to store non-volatile data as key-values using [Espressifs NVS library](
-https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/storage/nvs_flash.html).
+The `nvs` and `qml` partition on the ESP32 can be used to store non-volatile data as key-values using [Espressifs NVS library](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/storage/nvs_flash.html).
 
 A key is a string of maximum of 15 characters. 
 
