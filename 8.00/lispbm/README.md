@@ -45,6 +45,10 @@ These are the tabs below the editor:
 - The **Binding Plot** reads and plots the global variables of the running script, and the [Experiment Plot](../data-analysis/experiment-plot.md) shows what the script sends with `plot-send-points`.
 - **Recent** and **Examples** open files that were used before and example scripts. The examples are in folders. The filter finds them in all folders.
 
+## Mistakes while typing
+
+The editor underlines [mistakes](checking.md), such as functions that do not exist. A comment such as `; @hw Express` tells what the script runs on, so that only functions of that platform are allowed, also without a connected device. See [the @hw comment](checking.md#the-hw-comment).
+
 ## Finding and changing names
 
 While typing, the editor suggests symbols with their documentation. The suggestions, F1 and going to a definition also know what the [other files of the program](checking.md#programs-of-several-files) define. The comments above a definition are its documentation.
