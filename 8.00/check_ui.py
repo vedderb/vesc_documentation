@@ -11,6 +11,7 @@ It has to be next to bldc, vesc_express and vesc_pkg, all of them with the versi
 - Every file and every function or name in the "sources" line has to exist.
 - Every link to another page or heading has to work, also in the pages about CAN.
 - The faults and their numbers, the encoder types and the faults that each type gives have to be the ones in the firmware.
+- Every term of the glossary next to the versions has a title, a text and links that work.
 - No page, also about CAN, calls a controller in general a VESC.
 - What the pages say about VESC Labs controllers has to be so for each of them in bldc/hwconf/vesc.
 - The pins of the VESC Express have to be the ones of the hardware in vesc_express/main/hwconf.
@@ -125,8 +126,14 @@ for f in pages:
         elif word != "README":
             check(word in files, "%s: %s is not in its source" % (page, word))
 
+# The glossary is shared by the versions
+terms = sorted(glob.glob(HERE + "/../glossary/*.md"))
+for f in terms:
+    check(re.match(r"^---\ntitle: \S.*\n(aliases: \S.*\n)?---\n\n\S", read(f)), "%s: it has to start with the title and the aliases" % os.path.relpath(f, HERE))
+    check(re.match(r"^[a-z0-9-]+\.md$", os.path.basename(f)), "%s: a name that cannot be an address" % os.path.relpath(f, HERE))
+
 # The language reference is from LispBM, and its links are not checked
-for f in sorted(glob.glob(HERE + "/*/*.md") + [HERE + "/reference/lispbm/README.md"] + glob.glob(HERE + "/reference/lispbm/express_*.md")):
+for f in sorted(terms + glob.glob(HERE + "/*/*.md") + [HERE + "/reference/lispbm/README.md"] + glob.glob(HERE + "/reference/lispbm/express_*.md")):
     for link, heading in re.findall(r"\]\((?!http)([^)#]*)(?:#([^)]*))?\)", read(f)):
         to = os.path.normpath(os.path.join(os.path.dirname(f), link)) if link else f
         ok = os.path.exists(to) and (not heading or heading in anchors(to))
@@ -328,8 +335,9 @@ for page, words, file, pattern in FACTS:
     check(re.search(pattern, read(conf if file == "@conf" else os.path.normpath(os.path.join(HERE, file[1:]) if file[0] == "@" else os.path.join(ROOT, file)))), "%s: '%s' is not what %s has" % (page, words, file))
 
 # VESC is a trademark, so controllers in general are not called that. Names such as VESC Tool and VESC ID are fine.
-for f in sorted(glob.glob(HERE + "/*/*.md")):
-    for m in re.finditer(r"\b(?:an?|the|your|another|each|every|to|two|from|other) VESCs?\b(?!-based| (?:Tool|Express|ID|BMS|Labs|Nanolog|protocol|Dev|Classic|Duet|Maxim|Pronto|Minim)\b)|\bVESCs\b", read(f)):
+# The glossary also explains the platform.
+for f in sorted(terms + glob.glob(HERE + "/*/*.md")):
+    for m in re.finditer(r"\b(?:[Aa]n?|[Tt]he|[Yy]our|another|each|every|to|two|from|other) VESCs?\b(?!-based| (?:%sTool|Express|ID|BMS|Labs|Nanolog|protocol|Dev|Classic|Duet|Maxim|Pronto|Minim)\b)|\bVESCs\b" % ("ecosystem|platform|[Pp]roject|controller|device|firmware|Package|Dash|Harmony|" if f in terms else ""), read(f)):
         check(False, "%s: '%s' calls a controller VESC" % (os.path.basename(f), m.group(0)))
     checks += 1
 

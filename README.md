@@ -1,6 +1,6 @@
 # Documentation of VESC Tool and the VESC firmware
 
-This repository has the pages, pictures and examples in the help of [VESC Tool](https://github.com/vedderb/vesc_tool), and the LispBM reference. They are also on [vesc-project.com/docs](https://vesc-project.com/docs/).
+This repository has the pages, pictures and examples in the help of [VESC Tool](https://github.com/vedderb/vesc_tool), the LispBM reference and the glossary. They are also on [vesc-project.com/docs](https://vesc-project.com/docs/).
 
 They have a repository of their own so that they can be corrected and extended after a release, and so that there is only one place to do it.
 
@@ -8,9 +8,9 @@ They have a repository of their own so that they can be corrected and extended a
 
 | Place | What it shows |
 |---|---|
-| Help panel of VESC Tool | The pages and the LispBM reference, with one search for all of it |
+| Help panel of VESC Tool | The pages, the LispBM reference and the glossary, with one search for all of it |
 | LispBM and QML pages of VESC Tool | The examples, in the same folders as here. The LispBM editor takes its suggestions and the help for each function from the reference. |
-| Assistants in VESC Tool | They look things up in the pages, the reference and the examples |
+| Assistants in VESC Tool | They look things up in the pages, the reference, the glossary and the examples |
 | [vesc-project.com/docs](https://vesc-project.com/docs/) | The same pages and search as the help panel |
 
 ### In VESC Tool
@@ -44,6 +44,7 @@ There is one branch, `main`, with a folder for each version of VESC Tool and the
 - A new version starts as a copy of the one before it: `cp -r 8.00 8.01`. Do that when the first page has to be different for the new version.
 - When something is wrong in several versions, correct it in each of them.
 - The website shows the version of the VESC Tool on the server.
+- The glossary is in the folder `glossary` next to the versions, and all of them use the same one.
 - 8.00 is the first version. For older firmware the LispBM reference is on the release branches of [bldc](https://github.com/vedderb/bldc), such as [release_7_00](https://github.com/vedderb/bldc/blob/release_7_00/lispBM/README.md).
 
 ## What is in a version
@@ -61,7 +62,7 @@ The help shows some things that are not in this repository:
 | What | Where it is |
 |---|---|
 | Help texts of the settings | `res/config` in [vesc_tool](https://github.com/vedderb/vesc_tool) |
-| Glossary and FAQ | [vesclabs.com](https://www.vesclabs.com/). *Help > Update Documentation* updates them too. |
+| FAQ about the products of VESC Labs | [vesclabs.com](https://www.vesclabs.com/). *Help > Update Documentation* updates it too. |
 | Changelogs | [vesc_tool](https://github.com/vedderb/vesc_tool) and [bldc](https://github.com/vedderb/bldc) |
 
 ## Changing something
@@ -84,7 +85,9 @@ sources: the files and functions that the page describes
 - The name of a file is its address on the website: `can/setup.md` is `/docs/can/setup/`. Renaming it breaks links to it.
 - VESC is a trademark. Only controllers made by VESC Labs are VESC controllers. Others are VESC-based, and in general it is a motor controller.
 
-**Pictures** are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme.
+**The glossary** has a file for each term, with its `title` and optional `aliases`, which are other words for it that people search for. The text is Markdown without pictures. A term can link to a page of the newest version, such as `../8.00/can/README.md`, and VESC Tool opens that page of its own version. When a new version starts, change the links to it.
+
+**Pictures** are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme. The ones in `reference/lispbm/images` are different: LispBM makes them from the code in its documentation, so don't edit them here.
 
 **The LispBM reference** needs a heading for each extension that is added to `bldc` or `vesc_express`, as the editor finds the functions by their headings. `update_reference.sh` copies the parts that come from LispBM, so changes in them belong there.
 
@@ -113,7 +116,7 @@ python3 draw_images.py --check
 Released versions of VESC Tool depend on these, and can't update the documentation without them:
 
 - The name of this repository and of the branch `main`
-- The names of the version folders, with two decimals as in `8.00`
+- The names of the version folders, with two decimals as in `8.00`, and of the folder `glossary`
 - `version.txt` and `.gitattributes`
 - `can/README.md` in each version, which VESC Tool looks for to know that the download is complete
 - A size of less than 100 MB for all versions together, unpacked. It is about 3 MB now.
