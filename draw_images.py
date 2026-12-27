@@ -674,7 +674,8 @@ SETTINGS = {
         "app_adc_conf.throttle_exp": throttle_expo,
     },
 }
-CONFIG = os.path.join(HERE, "../res/config/8.00")
+# In vesc_tool, which is the folder above when the pages are in vesc_tool/documentation
+CONFIG = os.path.join(HERE, ".." if os.path.exists(os.path.join(HERE, "../vesc_tool.pro")) else "../vesc_tool", "res/config/8.00")
 PARAGRAPH = '<p style=" margin-top:12px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;">'
 
 

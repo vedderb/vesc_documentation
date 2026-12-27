@@ -1,7 +1,7 @@
 ---
 title: Motor Analysis
 keywords: motor analysis, motor comparison, compare motors, efficiency, losses, copper loss, kv, top speed, required voltage, field weakening, mtpa, gearing, gear ratio, range, wh/km, torque, power, propeller, sweep, motor calculator
-sources: vesc_tool pages/pagemotorcomparison.cpp, pages/pagemotorcomparison.h MotorData, res/qml/Examples/MotorComparisonModel.qml
+sources: vesc_tool pages/pagemotorcomparison.cpp, pages/pagemotorcomparison.h MotorData, examples/qml/MotorComparisonModel.qml
 ---
 
 # Motor Analysis

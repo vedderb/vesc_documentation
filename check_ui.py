@@ -3,7 +3,8 @@
 
 check_ui.py [folder of vesc_tool]
 
-The folder has to be next to bldc, vesc_express and vesc_pkg.
+The folder is the one above when the pages are in vesc_tool/documentation, and otherwise vesc_tool next to this one. It has to
+be next to bldc, vesc_express and vesc_pkg.
 
 - Every name in bold has to be a text in the user interface, a setting or a page.
 - Every menu path (A > B > C) has to exist part by part, and settings have to be in the group that the path says.
@@ -18,8 +19,9 @@ The folder has to be next to bldc, vesc_express and vesc_pkg.
 import glob, os, re, sys
 import xml.etree.ElementTree as ET
 
-ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), ".."))
 HERE = os.path.dirname(os.path.abspath(__file__))
+ABOVE = os.path.dirname(HERE)
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ABOVE if os.path.exists(ABOVE + "/vesc_tool.pro") else ABOVE + "/vesc_tool"
 FOLDERS = ("controllers", "data-analysis", "faults", "encoders", "lispbm")
 DOC = os.path.join(HERE, "data-analysis")
 WS = os.path.dirname(ROOT)
@@ -48,7 +50,7 @@ for f in (glob.glob(ROOT + "/*.cpp") + glob.glob(ROOT + "/pages/*.cpp") + glob.g
           glob.glob(ROOT + "/llm/*.cpp") + glob.glob(ROOT + "/mobile/*.qml") + glob.glob(ROOT + "/res/qml/*.qml") +
           [WS + "/vesc_pkg/mt6701_config/ui.qml"]):
     texts.update(norm(m) for m in re.findall(r'"((?:[^"\\\n]|\\.)*)"', read(f)))
-texts.update(norm(os.path.basename(f)) for f in glob.glob(ROOT + "/res/qml/Examples/*"))
+texts.update(norm(os.path.basename(f)) for f in glob.glob(HERE + "/examples/qml/*"))
 for f in glob.glob(WS + "/vesc_pkg/*/pkgdesc.qml"):
     texts.update(norm(m) for m in re.findall(r'pkgName: "([^"]*)"', read(f)))
 
@@ -110,7 +112,7 @@ for f in pages:
         if word in ("vesc_tool", "bldc", "vesc_express", "vesc_pkg"):
             repo, files = os.path.join(WS, word) if word != "vesc_tool" else ROOT, ""
         elif re.search(r"\.(cpp|h|c|qml|xml|lbm|lisp)$", word) or word in ("res/config", "lispBM", "sampled_data", "logui"):
-            paths = [os.path.join(repo, word), os.path.join(ROOT, word), os.path.join(os.path.dirname(conf), word)]
+            paths = [os.path.join(repo, word), os.path.join(ROOT, word), os.path.join(os.path.dirname(conf), word), os.path.join(HERE, word)]
             check(any(map(os.path.exists, paths)), "%s: the source %s does not exist" % (page, word))
             files += "".join(read(p) for p in paths if os.path.isfile(p))
             if word == "lispBM":
@@ -298,7 +300,7 @@ FACTS = [
     ("encoders/connections.md", "3.3 V for AS5047, AS5X47U and MA782", "../bldc/encoder/encoder.c", r"(SENSOR_PORT_3V3\(\);[\s\S]*){3}"),
     ("encoders/connections.md", "around 1.65 V that goes 1 V up and down", "@conf", r"<m_encoder_sin_amp>[\s\S]*?<valDouble>1</valDouble>[\s\S]*?<m_encoder_sin_offset>[\s\S]*?<valDouble>1\.65</valDouble>"),
     ("encoders/setup.md", "`(get-adc 20)` for sin and `(get-adc 21)` for cos", "../bldc/lispBM/lispif_vesc_extensions.c", r"case 20: return lbm_enc_float\(ENCODER_SIN_VOLTS\);\s*case 21: return lbm_enc_float\(ENCODER_COS_VOLTS\);"),
-    ("encoders/setup.md", "stores the table with `appy-error-map` and turns it on", "res/LispBM/Examples/test_encoder.lbm", r"defun appy-error-map \(\)[\s\S]*?\(enc-corr-en 1\)\s*\(conf-store\)"),
+    ("encoders/setup.md", "stores the table with `appy-error-map` and turns it on", "@examples/lispbm/test_encoder.lbm", r"defun appy-error-map \(\)[\s\S]*?\(enc-corr-en 1\)\s*\(conf-store\)"),
     ("controllers/minim.md", "less than 0.05 s after", "../bldc/hwconf/vesc/minim/hw_minim_core.c", r"if \(time > 0\.05\)"),
     ("controllers/vesc-express-pins.md", "The number can be 0 to 4 and is the same as the GPIO", "../vesc_express/main/hwconf/hw.h", r"HW_ADC_CH0\s+ADC_CHANNEL_0\b[\s\S]*HW_ADC_CH4\s+ADC_CHANNEL_4\b"),
     ("controllers/vesc-express-pins.md", "The number of bits is 2 to 14, and 10 when it is left out", "../vesc_express/main/lispif_vesc_extensions.c", r"int bits = 10;[\s\S]{0,120}bits < 2 \|\| bits > 14"),
@@ -317,7 +319,7 @@ FACTS = [
 for page, words, file, pattern in FACTS:
     page = page if "/" in page else "data-analysis/" + page
     check(words in read(os.path.join(HERE, page)), "%s: does not say '%s'" % (page, words))
-    check(re.search(pattern, read(conf if file == "@conf" else os.path.normpath(os.path.join(ROOT, file)))), "%s: '%s' is not what %s has" % (page, words, file))
+    check(re.search(pattern, read(conf if file == "@conf" else os.path.normpath(os.path.join(HERE, file[1:]) if file[0] == "@" else os.path.join(ROOT, file)))), "%s: '%s' is not what %s has" % (page, words, file))
 
 # VESC is a trademark, so controllers in general are not called that. Names such as VESC Tool and VESC ID are fine.
 for f in sorted(glob.glob(HERE + "/*/*.md")):
@@ -332,10 +334,11 @@ said = set(re.findall(r"`(\w+)`", log))
 check(keys == said, "log-analysis.md: keys that differ from the code: %s" % (keys ^ said))
 
 # The pages are built into VESC Tool for the help panel
-listed = {f for f in re.findall(r"<file>(.*?)</file>", read(os.path.join(HERE, "documentation.qrc"))) if not f.endswith(".svg")}
-there = {os.path.relpath(f, HERE) for f in glob.glob(os.path.join(HERE, "*", "*.md"))}
+listed = set(re.findall(r"<file>(.*?)</file>", read(os.path.join(HERE, "documentation.qrc"))))
+there = {os.path.relpath(f, HERE).replace(os.sep, "/") for p in ("*/*.md", "*/img/*", "examples/*/*", "reference/*/*.md", "reference/*/images/*")
+         for f in glob.glob(os.path.join(HERE, p))} | {"version.txt"}
 for f in sorted(listed ^ there):
-    check(False, "documentation.qrc: %s is %s" % (f, "not a page" if f in listed else "missing"))
+    check(False, "documentation.qrc: %s is %s" % (f, "not there" if f in listed else "missing"))
 check(True, "documentation.qrc")
 
 # The pictures: as draw_images.py draws them, embedded, on a page, and with the same pins as the tables

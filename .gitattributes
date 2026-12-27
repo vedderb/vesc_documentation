@@ -1,0 +1,2 @@
+# GitHub writes the commit and its date into version.txt when it makes a ZIP file, and VESC Tool reads them
+version.txt export-subst
