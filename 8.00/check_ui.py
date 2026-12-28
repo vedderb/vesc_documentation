@@ -262,6 +262,7 @@ FACTS = [
     ("can/dbc-editor.md", "`Msg_123`", "widgets/dbceditor.cpp", r'"Msg_" \+ QString::number\(id, 16\)'),
     ("can/dbc-editor.md", "An ID with three digits", "widgets/dbceditor.cpp", r"id > 0x7FF \|\| hex\.size\(\) > 3"),
     ("can/dbc-editor.md", "This only marks them", "widgets/dbceditor.cpp", r"int DbcBitView::markedLength"),
+    ("can/dbc-editor.md", "The signal keeps its bytes", "widgets/dbceditor.cpp", r"sig\.setBigEndian\(!sig\.bigEndian\)"),
     ("can/dbc-editor.md", "needs 32 or 64 bits", "dbcfile.cpp", r"valType == 1 && length == 32\) \|\| \(valType == 2 && length == 64"),
     ("can/dbc-editor.md", "every 100 ms when that is empty", "widgets/dbceditor.cpp", r"cycleTime > 0 \? msg->cycleTime : 100\)"),
     ("can/dbc-editor.md", "before the first byte that is -1", "pages/pagecananalyzer.cpp", r"if \(i >= 0\) \{\s*vb\.vbAppendUint8"),
@@ -469,7 +470,6 @@ sys.exit(1 if bad else 0)
 
 SAID_LIST = """
 a motor command makes the motor run.
-when you change it to big, also change start
 rt
 str365 io
 pack shows 0 v and there are no cells

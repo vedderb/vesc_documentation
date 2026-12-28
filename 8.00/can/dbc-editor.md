@@ -64,7 +64,7 @@ If the device is not connected, press **Add** below **Messages** and type the ID
 
 ### Describe the signals
 
-Double click on the cells of the table **Signals** to change them. **Endian** and **Sign** go to the next choice with each double click.
+Double click on the cells of the table **Signals** to change them. **Endian** and **Sign** go to the next choice with each double click. Change the voltage to **Big**, as its highest byte comes first. Its **Start** then changes from 0 to 7 by itself.
 
 | Name | Start | Bits | Endian | Sign | Factor | Unit | Value |
 |---|---|---|---|---|---|---|---|
@@ -75,7 +75,9 @@ Double click on the cells of the table **Signals** to change them. **Endian** an
 
 ### Endian and Start
 
-A value of two or more bytes is sent in one of two orders. **Start** is the number of a bit in **Frame Layout**, and which one depends on the order:
+A value of two or more bytes is sent in one of two orders, with the lowest byte first (Little) or the highest byte first (Big). Double click on **Endian** to change it. The signal keeps its bytes.
+
+**Start** is the number of a bit in **Frame Layout**. Which one depends on the order, so it changes too. You only need this table to type it yourself:
 
 | Endian | First byte in the frame | Start | Bytes 0 and 1 | Bytes 2 and 3 |
 |---|---|---|---|---|
@@ -84,9 +86,7 @@ A value of two or more bytes is sent in one of two orders. **Start** is the numb
 
 ![The bits of the voltage are 0 to 15. It starts at bit 7 with Big and at bit 0 with Little.](img/dbc-bits.svg)
 
-A new signal is Little. **When you change it to Big, also change Start**, or the signal gets other bits. In the example, Start goes from 0 to 7. For a signal within one byte the order makes no difference, so leave it on Little.
-
-The VESC protocol is Big. Many other devices are Little.
+A new signal is Little. The VESC protocol is Big, and many other devices are Little. For a signal within one byte the order makes no difference.
 
 ## When a value is wrong
 
@@ -94,7 +94,7 @@ The value is the number in the bits × **Factor** + **Offset**.
 
 | What you see | Try |
 |---|---|
-| It jumps a lot when the real value changes a little | The other **Endian**, with [the right Start](#endian-and-start) |
+| It jumps a lot when the real value changes a little | The other [**Endian**](#endian-and-start) |
 | It is 10, 100 or 1000 times too large | **Factor** 0.1, 0.01 or 0.001 |
 | A number such as 65535 instead of a small negative one | **Sign** on Signed |
 | About 1 000 000 000 instead of a small value, with 32 bits | **Sign** on Float |
