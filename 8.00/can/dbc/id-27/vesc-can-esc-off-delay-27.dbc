@@ -1,0 +1,147 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_:
+
+BO_ 2147483675 SET_DUTY: 4 Vector__XXX
+ SG_ Duty : 7|32@0- (1e-05,0) [-1|1] "" Vector__XXX
+
+BO_ 2147483931 SET_CURRENT: 6 Vector__XXX
+ SG_ Current : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ OffDelay : 39|16@0- (0.001,0) [0|5] "s" Vector__XXX
+
+BO_ 2147484187 SET_CURRENT_BRAKE: 4 Vector__XXX
+ SG_ BrakeCurrent : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147484443 SET_RPM: 4 Vector__XXX
+ SG_ Speed : 7|32@0- (1,0) [0|0] "ERPM" Vector__XXX
+
+BO_ 2147484699 SET_POS: 4 Vector__XXX
+ SG_ Position : 7|32@0- (1e-06,0) [0|360] "deg" Vector__XXX
+
+BO_ 2147485979 STATUS: 8 Vector__XXX
+ SG_ Speed : 7|32@0- (1,0) [0|0] "ERPM" Vector__XXX
+ SG_ MotorCurrent : 39|16@0- (0.1,0) [0|0] "A" Vector__XXX
+ SG_ Duty : 55|16@0- (0.001,0) [-1|1] "" Vector__XXX
+
+BO_ 2147486235 SET_CURRENT_REL: 6 Vector__XXX
+ SG_ CurrentRel : 7|32@0- (1e-05,0) [-1|1] "" Vector__XXX
+ SG_ OffDelay : 39|16@0- (0.001,0) [0|5] "s" Vector__XXX
+
+BO_ 2147486491 SET_CURRENT_BRAKE_REL: 4 Vector__XXX
+ SG_ BrakeCurrentRel : 7|32@0- (1e-05,0) [0|1] "" Vector__XXX
+
+BO_ 2147486747 SET_CURRENT_HANDBRAKE: 4 Vector__XXX
+ SG_ HandbrakeCurrent : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147487003 SET_CURRENT_HANDBRAKE_REL: 4 Vector__XXX
+ SG_ HandbrakeCurrentRel : 7|32@0- (1e-05,0) [0|1] "" Vector__XXX
+
+BO_ 2147487259 STATUS_2: 8 Vector__XXX
+ SG_ ChargeUsed : 7|32@0- (0.0001,0) [0|0] "Ah" Vector__XXX
+ SG_ ChargeRegenerated : 39|32@0- (0.0001,0) [0|0] "Ah" Vector__XXX
+
+BO_ 2147487515 STATUS_3: 8 Vector__XXX
+ SG_ EnergyUsed : 7|32@0- (0.0001,0) [0|0] "Wh" Vector__XXX
+ SG_ EnergyRegenerated : 39|32@0- (0.0001,0) [0|0] "Wh" Vector__XXX
+
+BO_ 2147487771 STATUS_4: 8 Vector__XXX
+ SG_ TempMosfet : 7|16@0- (0.1,0) [0|0] "degC" Vector__XXX
+ SG_ TempMotor : 23|16@0- (0.1,0) [0|0] "degC" Vector__XXX
+ SG_ InputCurrent : 39|16@0- (0.1,0) [0|0] "A" Vector__XXX
+ SG_ PidPosition : 55|16@0- (0.02,0) [0|0] "deg" Vector__XXX
+
+BO_ 2147488027 PING: 1 Vector__XXX
+ SG_ SenderId : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2147488283 PONG: 2 Vector__XXX
+ SG_ DeviceId : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ DeviceType : 15|8@0+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2147488539 DETECT_APPLY_ALL_FOC: 6 Vector__XXX
+ SG_ SenderId : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ ActivateStatus : 15|8@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ MaxPowerLoss : 23|32@0- (0.001,0) [0|0] "W" Vector__XXX
+
+BO_ 2147488795 DETECT_APPLY_ALL_FOC_RES: 1 Vector__XXX
+ SG_ Result : 7|8@0- (1,0) [0|0] "" Vector__XXX
+
+BO_ 2147489051 CONF_CURRENT_LIMITS: 8 Vector__XXX
+ SG_ MotorCurrentMaxBrake : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ MotorCurrentMax : 39|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147489307 CONF_STORE_CURRENT_LIMITS: 8 Vector__XXX
+ SG_ MotorCurrentMaxBrake : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ MotorCurrentMax : 39|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147489563 CONF_CURRENT_LIMITS_IN: 8 Vector__XXX
+ SG_ BatteryCurrentMaxRegen : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ BatteryCurrentMax : 39|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147489819 CONF_STORE_CURRENT_LIMITS_IN: 8 Vector__XXX
+ SG_ BatteryCurrentMaxRegen : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ BatteryCurrentMax : 39|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147490075 CONF_FOC_ERPMS: 8 Vector__XXX
+ SG_ OpenloopErpm : 7|32@0- (0.001,0) [0|0] "ERPM" Vector__XXX
+ SG_ SensorlessErpm : 39|32@0- (0.001,0) [0|0] "ERPM" Vector__XXX
+
+BO_ 2147490331 CONF_STORE_FOC_ERPMS: 8 Vector__XXX
+ SG_ OpenloopErpm : 7|32@0- (0.001,0) [0|0] "ERPM" Vector__XXX
+ SG_ SensorlessErpm : 39|32@0- (0.001,0) [0|0] "ERPM" Vector__XXX
+
+BO_ 2147490587 STATUS_5: 8 Vector__XXX
+ SG_ Tachometer : 7|32@0- (1,0) [0|0] "" Vector__XXX
+ SG_ InputVoltage : 39|16@0- (0.1,0) [0|0] "V" Vector__XXX
+ SG_ Reserved : 55|16@0- (1,0) [0|0] "" Vector__XXX
+
+BO_ 2147491099 CONF_BATTERY_CUT: 8 Vector__XXX
+ SG_ CutoffStart : 7|32@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ CutoffEnd : 39|32@0- (0.001,0) [0|0] "V" Vector__XXX
+
+BO_ 2147491355 CONF_STORE_BATTERY_CUT: 8 Vector__XXX
+ SG_ CutoffStart : 7|32@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ CutoffEnd : 39|32@0- (0.001,0) [0|0] "V" Vector__XXX
+
+BO_ 2147491611 SHUTDOWN: 0 Vector__XXX
+
+BO_ 2147497755 UPDATE_PID_POS_OFFSET: 5 Vector__XXX
+ SG_ AngleNow : 7|32@0- (0.0001,0) [0|0] "deg" Vector__XXX
+ SG_ Store : 39|8@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 2147498011 POLL_ROTOR_POS: 4 Vector__XXX
+ SG_ EncoderAngle : 7|32@0- (1e-05,0) [0|0] "deg" Vector__XXX
+
+BO_ 2147498523 STATUS_6: 8 Vector__XXX
+ SG_ Adc1 : 7|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Adc2 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Adc3 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Ppm : 55|16@0- (0.001,0) [-1|1] "" Vector__XXX
+
+BO_ 2147499803 UPDATE_BAUD: 4 Vector__XXX
+ SG_ BaudRate : 7|16@0- (1,0) [0|0] "kbit/s" Vector__XXX
+ SG_ Delay : 23|16@0- (1,0) [0|0] "ms" Vector__XXX
+
+CM_ "Motor controller only, with an off delay. Do not send SET_CURRENT from this file to firmware 6.00 to 7.00, which then runs the motor with up to the maximum current. One frame commands and messages of VESC-based devices. https://vesc-project.com/docs/can/dbc/";
+CM_ BO_ 2147483931 "Send it again and again, as the motor is switched off after the timeout, which is 1 s by default. The same goes for the other SET commands. Do not send SET_CURRENT from this file to firmware 6.00 to 7.00, which then runs the motor with up to the maximum current.";
+CM_ SG_ 2147484443 Speed "Electrical speed: RPM * pole pairs";
+CM_ SG_ 2147485979 Speed "Electrical speed: RPM * pole pairs";
+CM_ BO_ 2147486235 "Part of the current limits in the motor settings";
+CM_ SG_ 2147488027 SenderId "Where the answer goes";
+CM_ BO_ 2147488283 "The answer to a ping. The ID is that of the device that sent the ping.";
+CM_ BO_ 2147488539 "Measures the motor and applies the settings. The motor turns.";
+CM_ SG_ 2147488539 SenderId "Where the result goes";
+CM_ SG_ 2147488539 ActivateStatus "1 also turns on status messages 1 to 4 at rate 1";
+CM_ SG_ 2147488795 Result "Negative when it failed";
+CM_ BO_ 2147489307 "Also writes the setting to the flash memory, which wears out. Do not send it again and again.";
+CM_ BO_ 2147489819 "Also writes the setting to the flash memory, which wears out. Do not send it again and again.";
+CM_ BO_ 2147490331 "Also writes the setting to the flash memory, which wears out. Do not send it again and again.";
+CM_ SG_ 2147490587 Tachometer "6 steps per electrical revolution";
+CM_ BO_ 2147491355 "Also writes the setting to the flash memory, which wears out. Do not send it again and again.";
+CM_ BO_ 2147491611 "Turns the controller off, if its hardware can do that";
+CM_ BO_ 2147498011 "Send it without data. The answer has the same ID and this data.";
+CM_ BO_ 2147499803 "Changes the baud rate of every device on the bus and stores it. The device ID does not matter.";
+VAL_ 2147488283 DeviceType 0 "Motor controller" 1 "BMS" 2 "Other module" ;

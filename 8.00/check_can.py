@@ -182,7 +182,7 @@ check("table of COMM_GET_VALUES", doc == found, "\n   page %s\n   code %s" % (do
 # The real functions of the firmware
 part = can[can.index("case CAN_PACKET_FILL_RX_BUFFER: {"):can.index("case CAN_PACKET_SET_CURRENT_REL:")]
 current = case(can, "CAN_PACKET_SET_CURRENT")
-setters = "\n".join(function(can, "comm_can_set_" + n) for n in ("duty", "current", "current_off_delay", "current_brake", "rpm", "pos", "current_rel"))
+setters = "\n".join(function(can, "comm_can_set_" + n) for n in ("duty", "current", "current_off_delay", "current_brake", "rpm", "pos", "current_rel", "current_rel_off_delay"))
 prog = r'''
 #include <stdint.h>
 #include <stdbool.h>
@@ -385,6 +385,22 @@ for i in make_dbc.IDS:
     check("link to the folder for %d" % i, "[%d](https://github.com/vedderb/vesc_documentation/tree/main/%s/can/dbc/id-%d)" % (
         i, os.path.basename(os.path.dirname(os.path.abspath(__file__))), i) in pages["dbc.md"])
 check("the file with all messages", kinds.pop("vesc-can") == no_ids(dbc))
+
+# The files with an off delay: the ESC file, where two messages have two more bytes
+delayed = kinds.pop("vesc-can-esc-off-delay")
+data_lines = lambda text: [l for l in text.splitlines() if not l.startswith("CM_")]
+more = [l for l in data_lines(delayed) if l not in data_lines(kinds["vesc-can-esc"])]
+off = ' SG_ OffDelay : 39|16@0- (0.001,0) [0|5] "s" Vector__XXX'
+check("off delay files", len(data_lines(delayed)) == len(data_lines(kinds["vesc-can-esc"])) + 2 and more == [
+    "BO_ 2147483904 SET_CURRENT: 6 Vector__XXX", off, "BO_ 2147486208 SET_CURRENT_REL: 6 Vector__XXX", off], more)
+row = re.search(r"^\| B4 - B5 \| Off delay, at most (\d+) s \| int16 \| (\d+) \| s \|$", pages["motor-control.md"], re.M)
+offs = re.findall(r"^BO_ (\d+) SET_CURRENT(?:_REL)?: 6 .*\n SG_ \w+ : 7\|32@0- \((.+),0\) .*\n SG_ OffDelay : 39\|16@0- \((.+),0\) \[0\|(\d+)\] \"s\" ", delayed, re.M)
+check("off delay in the files", len(offs) == 2 and all(1 / float(f) == int(row[2]) and top == row[1] for _, _, f, top in offs), offs)
+lib.comm_can_set_current_off_delay(23, f32(-12.5), f32(0.75)); lib.comm_can_set_current_rel_off_delay(23, f32(-0.4), f32(2.5))
+for (raw, factor, off, _), (can_id, d), want in zip(offs, sent(), ((-12.5, 0.75), (-0.4, 2.5))):
+    v = struct.unpack(">ih", d)
+    check("the off delay files decode the firmware", can_id == int(raw) & 0x7FFFFFFF | 23 and all(abs(a * float(b) - c) < 1e-6 for a, b, c in zip(v, (factor, off), want)), (v, want))
+check("warnings about the off delay", delayed.count("6.00 to 7.00") == 2 and "6.00 to 7.00" not in dbc and all(t.count("6.00 to 7.00") for t in (pages["dbc.md"], pages["motor-control.md"])))
 in_parts = sum((blocks(text) for text in kinds.values()), [])
 check("messages of the parts", [len(blocks(text)) for text in kinds.values()] == [31, 10, 4], [len(blocks(text)) for text in kinds.values()])
 check("a message is in one part", len(in_parts) == len(set(in_parts)) and set(in_parts) < set(blocks(dbc)))
@@ -395,11 +411,20 @@ for name, text in kinds.items():
 
 # The tables of the page with what each message does
 named = lambda text: {(int(raw) >> 8 & 0xFF, name) for raw, name in re.findall(r"^BO_ (\d+) (\w+):", text, re.M)}
-described = {part.split("\n")[0]: [(int(i, 16), n) for i, n in re.findall(r"^\| 0x([0-9A-F]{2})xx \| (\w+) \| [^|]+ \|$", part, re.M)]
-             for part in re.split(r"^#{2,3} ", pages["dbc.md"], flags=re.M)[1:]}
+rows = {part.split("\n")[0]: re.findall(r"^\| 0x([0-9A-F]{2})xx (\w+) \| ([^|]+) \|$", part, re.M) for part in re.split(r"^#{2,3} ", pages["dbc.md"], flags=re.M)[1:]}
+described = {title: [(int(i, 16), n) for i, n, _ in found] for title, found in rows.items()}
 rest = named(dbc) - named("".join(kinds.values()))
 for title, want in (("Motor controller", named(kinds["vesc-can-esc"])), ("BMS", named(kinds["vesc-can-bms"])), ("GNSS", named(kinds["vesc-can-gnss"])), ("IO boards and power switches", rest)):
     check("messages described under " + title, len(described[title]) == len(want) and set(described[title]) == want, set(described[title]) ^ want)
+of = {n: {s for s, _, _ in signals if not re.match(r"(Cell|Temp)([2-9]|\d\d)$", s)} for n, signals in messages.values()}
+for _, name, text in sum(rows.values(), []):
+    words = set(re.findall(r"`(\w+)`", text))
+    values = {w for w in words if re.search("[a-z]", w)}
+    check("messages named for " + name, words - values <= set(of), words - values)
+    if "_STORE_" in name:
+        check("values of " + name, not values and words == {name.replace("_STORE", "")} and of[name] == of[name.replace("_STORE", "")], words)
+    else:
+        check("values of " + name, values == of[name], values ^ of[name])
 
 # The Python program of the page that makes a file for another ID
 program = re.search(r"```python\n(.*?)```", pages["dbc.md"], re.S).group(1)

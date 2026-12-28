@@ -11,10 +11,13 @@ import os, re, shutil, sys
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "can")
 # The defaults of the VESC Express, the BMS and RMCore, and those that the page recommends for motor controllers
 IDS = [2, 3, 4, *range(20, 31)]
+ESC = r"(?!BMS_|IO_BOARD_|PSW_|GNSS_)"
+OLD_FIRMWARE = "Do not send SET_CURRENT from this file to firmware 6.00 to 7.00, which then runs the motor with up to the maximum current. "
 KINDS = {
     # Name: (what the comment of the file says, the names of its messages)
     "vesc-can": ("", ""),
-    "vesc-can-esc": ("Motor controller only. ", r"(?!BMS_|IO_BOARD_|PSW_|GNSS_)"),
+    "vesc-can-esc": ("Motor controller only. ", ESC),
+    "vesc-can-esc-off-delay": ("Motor controller only, with an off delay. " + OLD_FIRMWARE, ESC),
     "vesc-can-bms": ("BMS only. ", r"BMS_"),
     "vesc-can-gnss": ("GNSS only. ", r"GNSS_"),
 }
@@ -33,11 +36,20 @@ def part(text, about, names):
             res.append(line)
     return "".join(res)
 
+def with_off_delay(text):
+    """SET_CURRENT and SET_CURRENT_REL with 6 bytes. A DBC file can only have one length for each message."""
+    text, n = re.subn(r"^(BO_ \d+ SET_CURRENT(?:_REL)?: )4( .*\n SG_ .*\n)", r"""\g<1>6\2 SG_ OffDelay : 39|16@0- (0.001,0) [0|5] "s" Vector__XXX\n""", text, flags=re.M)
+    text, m = re.subn(r" With an off delay it has 6 bytes, .*(?=\";)", lambda _: " " + OLD_FIRMWARE.strip(), text)
+    assert (n, m) == (2, 1)
+    return text
+
 def files():
     text = open(os.path.join(HERE, "vesc-can.dbc")).read()
     res = {}
     for name, how in KINDS.items():
         own = part(text, *how)
+        if name.endswith("off-delay"):
+            own = with_off_delay(own)
         for i in IDS:
             res["dbc/id-%d/%s-%d.dbc" % (i, name, i)] = re.sub(r"\b2147\d{6}\b", lambda m: str(int(m[0]) & ~0xFF | i), own)
     return res
