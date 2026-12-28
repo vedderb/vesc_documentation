@@ -1,42 +1,47 @@
 ---
-title: DBC file for the CAN messages
+title: DBC files for the CAN messages
 keywords: dbc file, dbc download, can database, cantools, savvycan, canalyzer, busmaster, pcan, decode can log, import can messages, signals, vcu, data logger
 sources: bldc comm/comm_can.c decode_msg comm_can_send_status1, bldc bms.c bms_send_status_can, vesc_tool dbcfile.cpp
 ---
 
-# DBC file for the CAN messages
+# DBC files for the CAN messages
 
-A DBC file tells CAN analyzers, loggers and other programs what the bytes of each message mean. This one has the messages of the VESC protocol that fit in one frame: the motor commands, the status messages, the settings, the BMS, GNSS, IO boards and power switches.
+A DBC file tells CAN analyzers, loggers and other programs what the bytes of each message mean. These have the messages of the VESC protocol that fit in one frame. They are on GitHub, with buttons to download and to copy them:
 
-**[vesc-can.dbc on GitHub](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can.dbc)**, with buttons to download and to copy it.
+| File | Messages |
+|---|---|
+| [vesc-can-esc.dbc](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can-esc.dbc) | Motor controllers: motor commands, status messages, settings and detection |
+| [vesc-can-bms.dbc](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can-bms.dbc) | BMS |
+| [vesc-can.dbc](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can.dbc) | All of them: both of the above, GNSS, IO boards and power switches |
 
 The messages have the names from the [list of all commands](README.md#all-commands) without `CAN_PACKET_`, such as `STATUS_5` and `SET_CURRENT`. The values are in the units of these pages, so nothing has to be scaled.
 
 ## Set the device ID
 
-The ID of the device is a part of the [CAN ID](setup.md#frame-format), and a DBC file has the whole CAN ID of each message. The file is for **device ID 23**. When the ID is another one, programs do not recognize the messages.
+The ID of the device is a part of the [CAN ID](setup.md#frame-format), and a DBC file has the whole CAN ID of each message. The files are for **device ID 23**. When the ID is another one, programs do not recognize the messages.
 
-Make a copy of the file for each device on the bus, such as one for each motor and one for the BMS. This Python program makes a copy for ID 57:
+Make a copy for each device on the bus, such as one of `vesc-can-esc.dbc` for each motor and one of `vesc-can-bms.dbc` for the BMS. This Python program makes a copy for ID 57:
 
 ```python
 import re
 
+FILE = "vesc-can-esc.dbc"
 DEVICE_ID = 57
 
-text = open("vesc-can.dbc").read()
+text = open(FILE).read()
 text = re.sub(r"\b2147\d{6}\b", lambda m: str(int(m[0]) & ~0xFF | DEVICE_ID), text)
-open("vesc-can-%d.dbc" % DEVICE_ID, "w").write(text)
+open(FILE.replace(".dbc", "-%d.dbc" % DEVICE_ID), "w").write(text)
 ```
 
-The numbers in the file are `2147483648 + CAN ID`, as DBC files mark extended IDs with the highest bit. `STATUS` from ID 23 has the CAN ID `0x917`, so it is 2147485975.
+The numbers in the files are `2147483648 + CAN ID`, as DBC files mark extended IDs with the highest bit. `STATUS` from ID 23 has the CAN ID `0x917`, so it is 2147485975.
 
 ## Use it in VESC Tool
 
-Open the file in **CAN Tools > DBC Editor**, or drop it on the window. **Analyzer** then shows the received frames with their names and values, and the editor shows the bits of each message and can send it. The frames come from a connected VESC Express, or from a motor controller with the [CAN mode Comm Bridge](setup.md#settings).
+Open a file in **CAN Tools > DBC Editor**, or drop it on the window. **Analyzer** then shows the received frames with their names and values, and the editor shows the bits of each message and can send it. The frames come from a connected VESC Express, or from a motor controller with the [CAN mode Comm Bridge](setup.md#settings).
 
 The DBC editor does not decode float32 yet. It shows large numbers for them, which are the voltage, current and counters of the BMS and the height from GNSS.
 
-## What is not in the file
+## What is not in the files
 
 - [Long packets](long-packets.md), as they are split into several frames. Reading all values at once or the fault code needs a program.
 - Messages that are only text or raw bytes: `NOTIFY_BOOT`, `BMS_STATUS_1` to `5`, `POLL_TS5700N8501_STATUS` and `IO_BOARD_DIGITAL_IN`.

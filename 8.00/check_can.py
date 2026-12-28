@@ -7,11 +7,11 @@ Usage: check_can.py <bldc> <vesc_express> [git revision of bldc]
 - The bytes, types and scales of the tables with the code that decodes or sends the messages
 - The examples and the Python code of the pages with the real functions of the firmware, which are compiled for this
 - The bytes in the pictures of the pages with the tables and with what the firmware sends
-- The DBC file with the tables and with what the firmware sends
+- The DBC files with the tables and with what the firmware sends
 """
 import ctypes, os, random, re, struct, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
-import draw_images
+import draw_images, split_dbc
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "can")
 BLDC, EXPRESS = sys.argv[1:3]
@@ -370,18 +370,32 @@ v_cell = real["CAN_PACKET_BMS_V_CELL"] << 8 | example_id
 check("the DBC file decodes cells", near(decode(v_cell, cell.pack(3, 16, 4101, 4100, 4098)), {"FirstCell": 3, "CellNum": 16, "Cell3": 4.101, "Cell4": 4.1, "Cell5": 4.098}))
 check("the DBC file decodes the last cells", near(decode(v_cell, cell.pack(15, 16, 4100, 0, 0)[:4]), {"FirstCell": 15, "CellNum": 16, "Cell15": 4.1}))
 
+# The files with a part of the messages
+parts = {name: open(os.path.join(HERE, name)).read() for name in split_dbc.FILES}
+check("split_dbc.py was run", parts == split_dbc.files())
+blocks = lambda text: re.findall(r"^BO_ .*\n(?: SG_ .*\n)*", text, re.M)
+esc, of_bms = (blocks(parts["vesc-can-%s.dbc" % x]) for x in ("esc", "bms"))
+check("messages of the parts", len(esc) > 30 and len(of_bms) > 9 and not set(esc) & set(of_bms) and set(esc + of_bms) < set(blocks(dbc)))
+check("messages in neither part", all(re.match(r"BO_ \d+ (IO_BOARD|PSW|GNSS)_", b) for b in set(blocks(dbc)) - set(esc + of_bms)))
+for name, text in parts.items():
+    own = set(re.findall(r"^BO_ (\d+) ", text, re.M))
+    details = lambda t: [l for l in t.splitlines() if re.match(r"(CM_ (BO_|SG_)|VAL_|SIG_VALTYPE_) ", l)]
+    check("comments, texts and types of " + name, details(text) == [l for l in details(dbc) if re.search(r"\d+", l).group(0) in own])
+
 # The Python program of the page that changes the device ID
-with tempfile.TemporaryDirectory() as tmp:
-    open(os.path.join(tmp, "vesc-can.dbc"), "w").write(dbc)
-    program = re.search(r"```python\n(.*?)```", pages["dbc.md"], re.S).group(1)
-    device = int(re.search(r"^DEVICE_ID = (\d+)$", program, re.M).group(1))
-    subprocess.run([sys.executable, "-I", "-c", program], cwd=tmp, check=True)
-    changed = open(os.path.join(tmp, "vesc-can-%d.dbc" % device)).read()
 numbers = lambda text: [int(x) for x in re.findall(r"(?:BO_|SG_|VAL_|SIG_VALTYPE_) (\d+) ", text)]
-check("the program changes the device ID", numbers(changed) == [x - example_id + device for x in numbers(dbc)])
-check("the program changes nothing else", re.sub(r"\b2147\d{6}\b", "", changed) == re.sub(r"\b2147\d{6}\b", "", dbc))
+program = re.search(r"```python\n(.*?)```", pages["dbc.md"], re.S).group(1)
+device = int(re.search(r"^DEVICE_ID = (\d+)$", program, re.M).group(1))
 version = os.path.basename(os.path.dirname(os.path.abspath(__file__)))
-check("link to the DBC file", "https://github.com/vedderb/vesc_documentation/blob/main/%s/can/vesc-can.dbc" % version in pages["dbc.md"])
+for name, text in {"vesc-can.dbc": dbc, **parts}.items():
+    with tempfile.TemporaryDirectory() as tmp:
+        open(os.path.join(tmp, name), "w").write(text)
+        own, n = re.subn(r'^FILE = ".*"$', 'FILE = "%s"' % name, program, flags=re.M)
+        subprocess.run([sys.executable, "-I", "-c", own], cwd=tmp, check=True)
+        changed = open(os.path.join(tmp, name.replace(".dbc", "-%d.dbc" % device))).read()
+    check("the program changes the device ID of " + name, n == 1 and numbers(changed) == [x - example_id + device for x in numbers(text)])
+    check("the program changes nothing else in " + name, re.sub(r"\b2147\d{6}\b", "", changed) == re.sub(r"\b2147\d{6}\b", "", text))
+    check("link to " + name, "https://github.com/vedderb/vesc_documentation/blob/main/%s/can/%s)" % (version, name) in pages["dbc.md"])
 
 # Links
 for page, text in pages.items():
