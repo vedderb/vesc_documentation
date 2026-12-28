@@ -54,6 +54,7 @@ There is one branch, `main`, with a folder for each version of VESC Tool and the
 | `controllers` | The controllers of VESC Labs, their connectors and pins |
 | `encoders`, `faults`, `can` | Position sensors, fault codes and the CAN-bus, with DBC files |
 | `data-analysis`, `lispbm` | The pages of VESC Tool for data and for LispBM scripts |
+| `mobile` | The interface on phones and tablets, and the log viewer, which is on computers too |
 | `examples/lispbm`, `examples/qml` | The examples, in a folder for each subject |
 | `reference/lispbm` | The LispBM reference. `README.md` and `express_*.md` describe the extensions of the firmware, for motor controllers and the VESC Express. The rest is about LispBM itself and comes from the copy of it in `bldc`, on the branch of that version. |
 
@@ -87,7 +88,7 @@ sources: the files and functions that the page describes
 
 **The glossary** has a file for each term, with its `title` and optional `aliases`, which are other words for it that people search for. The text is Markdown without pictures. A term can link to a page of the newest version, such as `../8.00/can/README.md`, and VESC Tool opens that page of its own version. When a new version starts, change the links to it.
 
-**Pictures** are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme. The search and the assistants cannot read pictures, so the text next to those of windows (`ui-*.svg`) has to say where things are too, with numbers and a table when there are many. The ones in `reference/lispbm/images` are different: LispBM makes them from the code in its documentation, so don't edit them here.
+**Pictures** are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme. The search and the assistants cannot read pictures, so the text next to those of windows (`ui-*.svg`) has to say where things are too, with numbers and a table when there are many. The PNG files in `mobile/img` are pictures of the real program with the dark theme, twice as large as on the screen. They have 256 colors at most, to keep them small, and show made-up rides and the Virtual VESC. The ones in `reference/lispbm/images` are different: LispBM makes them from the code in its documentation, so don't edit them here.
 
 **The DBC files** in `can/dbc` are made from `can/vesc-can.dbc` by `make_dbc.py`, so only change that one and run it.
 

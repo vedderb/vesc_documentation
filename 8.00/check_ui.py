@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the pages about VESC Tool, LispBM, faults, encoders and the DBC editor against the source code.
+"""Checks the pages about VESC Tool, the mobile interface, LispBM, faults, encoders and the DBC editor against the source code.
 
 check_ui.py [folder of vesc_tool]
 
@@ -9,7 +9,7 @@ It has to be next to bldc, vesc_express and vesc_pkg, all of them with the versi
 - Every name in bold has to be a text in the user interface, a setting or a page. So do the names in the pictures of windows (ui-*.svg).
 - Every menu path (A > B > C) has to exist part by part, and settings have to be in the group that the path says.
 - Every file and every function or name in the "sources" line has to exist.
-- Every link to another page or heading has to work, also in the pages about CAN.
+- Every link to another page, heading or picture has to work, also in the pages about CAN.
 - The faults and their numbers, the encoder types and the faults that each type gives have to be the ones in the firmware.
 - Every term of the glossary next to the versions has a title, a text and links that work.
 - No page, also about CAN, calls a controller in general a VESC.
@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 ABOVE = os.path.dirname(os.path.dirname(HERE))
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ABOVE if os.path.exists(ABOVE + "/vesc_tool.pro") else ABOVE + "/vesc_tool"
-FOLDERS = ("controllers", "data-analysis", "faults", "encoders", "lispbm")
+FOLDERS = ("controllers", "data-analysis", "faults", "encoders", "lispbm", "mobile")
 DOC = os.path.join(HERE, "data-analysis")
 WS = os.path.dirname(ROOT)
 bad = checks = 0
@@ -301,6 +301,22 @@ FACTS = [
     ("log-analysis.md", "more than 50 km", "pages/pageloganalysis.ui", r'"filterdMaxBox">[\s\S]*?<double>50\.0*<'),
     ("log-analysis.md", "(Wh - Wh Charged) divided by Distance ABS", "pages/pageloganalysis.cpp", r"\(wh - whCharge\) / \(metersAbs / 1000\.0\)"),
     ("log-analysis.md", "Distance ABS divided by the total time", "pages/pageloganalysis.cpp", r"3\.6 \* metersAbs / \(double\(timeTotMs\)"),
+    ("mobile/README.md", "**File > Restart + Launch Mobile Tool**", "mainwindow.cpp", r'on_actionLaunchMobileTool_triggered\(\)[\s\S]{0,200}"--useMobileUi"'),
+    ("mobile/README.md", "It only shows when a BMS sends them", "mobile/main.qml", r"function setBmsPageVisible\(show\)"),
+    ("mobile/connecting.md", "On Android this is for the precise location", "bleuart.cpp", r"Q_OS_ANDROID\s*QLocationPermission location;\s*location\.setAccuracy\(QLocationPermission::Precise\)"),
+    ("mobile/connecting.md", "The strongest one is listed first", "mobile/ConnectScreen.qml", r"firstRssi\[b\.bleAddr\] - firstRssi\[a\.bleAddr\]"),
+    ("mobile/connecting.md", "USB is only for VESC Tool on a computer", "vesc_tool.pro", r"!android: \{\s*# Serial port available\s*DEFINES \+= HAS_SERIALPORT"),
+    ("mobile/connecting.md", "from 1 to 60 minutes", "mobile/Settings.qml", r"\[1, 5, 15, 30, 60\]"),
+    ("mobile/connecting.md", "a PIN with 6 digits", "mobile/BleSetupDialog.qml", r"Use 6 digits"),
+    ("mobile/connecting.md", "the port 65102", "mobile/TcpBox.qml", r"65102"),
+    ("mobile/live-data.md", "from 5 to 60", "mobile/RtTrend.qml", r"periods: \[5, 15, 30, 60\]"),
+    ("mobile/logging.md", "up to 20 readings per second", "mobile/main.qml", r"if \(VescIf\.isRtLogOpen\(\)\) \{\s*interval = 50\s*mCommands\.getValues\(\)\s*mCommands\.getValuesSetup\(\)\s*mCommands\.getImuData"),
+    ("mobile/logging.md", "Everything is saved while it is recorded", "vescinterface.cpp", r'os << vAcc << ";";\s*os << "\\n";\s*os\.flush\(\)'),
+    ("mobile/logging.md", "to use the precise location", "vescinterface.cpp", r"mPosSource->setUpdateInterval[\s\S]{0,300}QLocationPermission::Precise"),
+    ("mobile/log-viewer.md", "The average includes stops", "mobile/LogAnalysis.qml", r"spdCount > 0 \? \(sumSpd / spdCount\)"),
+    ("mobile/log-viewer.md", "From the positions, or from the motor when there are none", "mobile/LogAnalysis.qml", r"distM <= 0 && tachoIdx !== -1"),
+    ("mobile/log-viewer.md", "with semicolons, commas or tabs", "mobile/LogAnalysis.qml", r'indexOf\(";"\) !== -1 \? ";" : \(hLine\.indexOf\(","\) !== -1 \? "," : "\\t"\)'),
+    ("mobile/log-viewer.md", "tab **LogView**", "res/qml/WelcomeQmlPanel.qml", r"qrc:/mobile/LogAnalysis\.qml"),
     ("motor-analysis.md", "about 0.39 % per °C", "pages/pagemotorcomparison.h", r"r \* 0\.00386"),
     ("faults/README.md", "which is 500 ms by default", "@conf", r"<m_fault_stop_time_ms>[\s\S]*?<valInt>500</valInt>"),
     ("faults/README.md", "has the last 20 faults", "../bldc/terminal.c", r"FAULT_VEC_LEN\s+20\b[\s\S]*fault_vec\[fault_vec_write % FAULT_VEC_LEN\]"),
@@ -371,7 +387,9 @@ shown = {os.path.normpath(os.path.join(os.path.relpath(os.path.dirname(f), HERE)
 check(all(shown.values()), "a picture has no description")
 for name in sorted(set(shown) | set(draw_images.PICTURES) | {os.path.relpath(f, HERE).replace(os.sep, "/") for f in glob.glob(HERE + "/*/img/*")}):
     check(name in shown, name + " is on no page")
-    check(name in draw_images.PICTURES, name + " is not drawn by draw_images.py")
+    # Those of the mobile interface are of the real program
+    if not re.match(r"mobile/img/[a-z-]+\.png$", name):
+        check(name in draw_images.PICTURES, name + " is not drawn by draw_images.py")
     if name in draw_images.PICTURES:
         path = os.path.join(HERE, name)
         check(os.path.exists(path) and read(path) == draw_images.PICTURES[name](), name + " is old, run draw_images.py")
@@ -494,8 +512,30 @@ mag stays at 0
 shift
 before
 with a computer
-without a computer
 from your own script
+with a phone
+without a phone or a computer
+the tabs at the top
+at the bottom
+the gear
+the status
+a device is missing
+only one of two controllers shows
+the device is not in the list
+nothing at all is found
+it connects and stops after some seconds
+everything is 0
+the speed is 0 but erpm is not
+tap the route
+tap the graphs
+there is no route
+the map is empty or gray
+a part of the route is missing
+open device csv... does not work
+the log has no positions
+there are gaps
+motor cfg is missing
+a change has no effect
 connected device is empty
 the map does not show
 wh and distances are 0 in the statistics

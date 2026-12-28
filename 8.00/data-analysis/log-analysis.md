@@ -1,12 +1,14 @@
 ---
 title: Log Analysis
-keywords: log analysis, open log, csv, map, gps, gnss, trip, statistics, wh per km, efficiency, consumption, average speed, distance, sd card log, vesc express log, logui, replay, export, own log format, local logs
+keywords: log analysis, open log, csv, map, gps, gnss, trip, statistics, wh per km, efficiency, consumption, average speed, distance, sd card log, vesc express log, logui, replay, export, own log format, local logs, record a log, phone, mobile
 sources: vesc_tool pages/pageloganalysis.cpp, pages/pageloganalysis.h updateInds, vescinterface.cpp parseRtLogFile, bldc lispBM README log-start log-config-field log-send-f32, vesc_pkg logui
 ---
 
 # Log Analysis
 
 Shows a recorded log with plots, statistics and, when the log has positions, a map.
+
+Most logs are recorded with a phone, as it also records the position. [LogView](../mobile/log-viewer.md) shows them on the phone and on a computer, and is the quickest way to look at a ride. This page has more plots, a replay and an export.
 
 ## Opening a log
 
@@ -15,7 +17,7 @@ Choose where it is on the **Source** tab:
 | Tab | Logs |
 |---|---|
 | Connected Device | On the SD card of a VESC Express. **Save as...** copies the selected files to the computer. |
-| Filesystem | CSV files on the computer. **Browse...** chooses a file, and its folder is listed after that. |
+| Filesystem | CSV files on the computer, also those that you have copied from a phone. **Browse...** chooses a file, and its folder is listed after that. |
 | Realtime | **Open current** opens the latest log from [Realtime Data](realtime-data.md) |
 | Local Logs | Logs that a LispBM script sent to VESC Tool |
 
@@ -59,8 +61,9 @@ The map only shows when the log has positions.
 
 ## Recording logs
 
+- **With a phone**: open **Realtime Data Logging** on the page **Start** of the mobile interface and tap **Start Logging**. It records the values of the controller and the position of the phone. See [Recording logs with the phone](../mobile/logging.md), also for where the files are.
 - **With a computer**: press **Log** on [Realtime Data](realtime-data.md).
-- **Without a computer**: use a VESC Express with an SD card, and install the **LogUI** package on the motor controller. It records the controller, other devices on the CAN-bus, a BMS and the position. If the position is chosen, the log does not start until the receiver has found it.
+- **Without a phone or a computer**: use a VESC Express with an SD card, and install the **LogUI** package on the motor controller. It records the controller, other devices on the CAN-bus, a BMS and the position. If the position is chosen, the log does not start until the receiver has found it.
 - **From your own script**: use `log-config-field`, `log-start` and `log-send-f32`. With the ID -1 the log goes to this page while it is recorded. When the script ends it with `log-stop`, it is saved in the folder in **Edit > Preferences > Folders > Local Logs**. VESC Tool creates the folder if needed. A log with fewer than 5 samples is not saved.
 
 ## Export

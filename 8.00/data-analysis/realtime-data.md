@@ -73,7 +73,9 @@ If **Obs vs Enc** goes round and round while the motor runs, the ratio or the di
 
 Each press starts a new file with the date and time as its name. A row is written each time values arrive, so with **RT** off the file only gets the row with the names.
 
-To look at it, go to [Log Analysis](log-analysis.md) and press **Source > Realtime > Open current**.
+To look at it, go to [Log Analysis](log-analysis.md) and press **Source > Realtime > Open current**, or open it in [LogView](../mobile/log-viewer.md).
+
+To record while you ride, use a phone. It makes the same file, with the position in it. See [Recording logs with the phone](../mobile/logging.md).
 
 The file is a CSV file with semicolons between the columns, and the first row has the names. `ms_today` is the time of day in milliseconds in UTC, not in local time.
 

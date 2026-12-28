@@ -6,7 +6,7 @@ sources: vesc_tool mainwindow.cpp mPollRtTimer mPollImuTimer mPollBmsTimer, poll
 
 # Data Analysis
 
-The pages under **Data Analysis** in the sidebar show what the controller measures, live or recorded.
+The pages under **Data Analysis** in the sidebar show what the controller measures, live or recorded. On a phone or tablet, see [Live data](../mobile/live-data.md) and [Recording logs](../mobile/logging.md).
 
 | Page | Use it to |
 |---|---|
@@ -15,7 +15,7 @@ The pages under **Data Analysis** in the sidebar show what the controller measur
 | [Experiment Plot](experiment-plot.md) | See what a LispBM script or the firmware plots |
 | [IMU Data](imu-data.md) | Check the mounting and calibration of the IMU |
 | [BMS Data](bms-data.md) | See cells, balancing and temperatures of the battery |
-| [Log Analysis](log-analysis.md) | Look at a recorded ride with map, plots and statistics |
+| [Log Analysis](log-analysis.md) | Look at a recorded ride with map, plots and statistics. [LogView](../mobile/log-viewer.md) is a simpler one, on phones and computers. |
 | [Motor Analysis](motor-analysis.md) | Calculate efficiency, losses and speed of a motor, and compare two motors. Nothing runs. |
 
 ## Turning on live data
