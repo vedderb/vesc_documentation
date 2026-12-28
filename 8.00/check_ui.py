@@ -271,6 +271,8 @@ FACTS = [
     ("can/dbc-editor.md", "The signal keeps its bytes", "widgets/dbceditor.cpp", r"sig\.setBigEndian\(!sig\.bigEndian\)"),
     ("can/dbc-editor.md", "needs 32 or 64 bits", "dbcfile.cpp", r"valType == 1 && length == 32\) \|\| \(valType == 2 && length == 64"),
     ("can/dbc-editor.md", "every 100 ms when that is empty", "widgets/dbceditor.cpp", r"cycleTime > 0 \? msg->cycleTime : 100\)"),
+    ("can/dbc-editor.md", "remembers every bit that has changed since the last **Clear**", "pages/pagecananalyzer.cpp", r"f\.known = f\.varied;"),
+    ("can/dbc-editor.md", "as each of them counts as new", "pages/pagecananalyzer.cpp", r"f\.fresh = ui->changesButton->isChecked\(\) \? ~quint64\(0\) : 0;"),
     ("can/dbc-editor.md", "before the first byte that is -1", "pages/pagecananalyzer.cpp", r"if \(i >= 0\) \{\s*vb\.vbAppendUint8"),
     ("README.md", "at most 100 requests per second", "pollmanager.cpp", r"mPollTimer\.start\(10\)"),
     ("README.md", "RT uses three of them", "mainwindow.cpp", r"actionRtData->isChecked\(\)\) \{\s*(mPollManager\.pollField\(\w+\);\s*){3}m"),

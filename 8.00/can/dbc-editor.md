@@ -1,6 +1,6 @@
 ---
 title: DBC editor and CAN analyzer
-keywords: dbc editor, can analyzer, can tools, can sniffer, make a dbc file, create dbc, new dbc file, edit dbc, open dbc, decode can, reverse engineer can, unknown can device, other brand, signal, message, frame layout, bits, start bit, endian, byte order, motorola, intel, factor, offset, float, signed, multiplexed, mux, plot can, candump, can log, send can frame, send can message, repeat, standard id, extended id, sid, eid, 11 bit, 29 bit, beginner, tutorial
+keywords: dbc editor, can analyzer, can tools, can sniffer, make a dbc file, create dbc, new dbc file, edit dbc, open dbc, decode can, reverse engineer can, unknown can device, other brand, signal, message, frame layout, bits, start bit, endian, byte order, motorola, intel, factor, offset, float, signed, multiplexed, mux, plot can, candump, can log, new changes, reset, clear, send can frame, send can message, repeat, standard id, extended id, sid, eid, 11 bit, 29 bit, beginner, tutorial
 sources: vesc_tool widgets/dbceditor.cpp on_sigAddButton_clicked on_sigTable_cellDoubleClicked on_sigTable_itemChanged on_repeatButton_toggled, vesc_tool pages/pagecananalyzer.cpp on_changesButton_toggled on_openLogButton_clicked on_dbcButton_clicked, vesc_tool dbcfile.cpp valueText toLisp, vesc_express main/comm_can.c comm_can_fwd_frames
 ---
 
@@ -54,7 +54,7 @@ DBC files can be opened and edited without a connection too.
 | 1 | **Received Frames** | A row for each CAN ID, with its signals below it. Bytes that change have a color. |
 | 2 | Boxes | Plot a signal |
 | 3 | **Clear**, **Open** and **Save** | Remove the frames, or keep them in a file |
-| 4 | **New Changes** | Only shows what [reacts](#find-out-what-a-device-sends) |
+| 4 | **New Changes** | Only shows the frames that [react to something](#find-out-what-a-device-sends) |
 | 5 | **Open in DBC Editor** | Shows the selected frame in the other tab |
 | 6 | Plot | The signals with a checked box. It is hidden when there are none. |
 | 7 | **Send Frame** | Sends bytes, see [Send a message](#send-a-message) |
@@ -155,7 +155,16 @@ Float is a number with decimals that some devices send, such as the voltage and 
 3. Do one thing with the device, such as pressing a button or turning the throttle. The frames that react show up, with the new changes in color.
 4. Select one and press **Open in DBC Editor**. In **Frame Layout**, the bits that changed have a tint. Mark those that belong together and add a signal.
 
-Turn **New Changes** off and on again before you try the next thing.
+### Start over
+
+VESC Tool remembers every bit that has changed since the last **Clear**, also while **New Changes** is off. Those bits do not bring a frame back.
+
+| What you want | What to do |
+|---|---|
+| Try the next thing | Turn **New Changes** off and on. The frames disappear again. |
+| Try the same thing again | Turn **New Changes** off, press **Clear**, let the device run for a while, and turn it on. Otherwise nothing shows up, as its bits are known already. |
+
+If you press **Clear** while **New Changes** is on, all frames show up again, as each of them counts as new.
 
 ## Send a message
 
