@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the DBC files for the ESC and for the BMS from can/vesc-can.dbc, which has all messages.
+"""Makes the DBC files for the ESC, the BMS and GNSS from can/vesc-can.dbc, which has all messages.
 
 Usage: split_dbc.py [--check]
 
@@ -12,6 +12,7 @@ FILES = {
     # Name: (what the comment of the file says, the names of its messages)
     "vesc-can-esc.dbc": ("Motor controller only", r"(?!BMS_|IO_BOARD_|PSW_|GNSS_)"),
     "vesc-can-bms.dbc": ("BMS only", r"BMS_"),
+    "vesc-can-gnss.dbc": ("GNSS only", r"GNSS_"),
 }
 
 def split(text, about, names):

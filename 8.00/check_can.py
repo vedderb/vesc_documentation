@@ -374,9 +374,10 @@ check("the DBC file decodes the last cells", near(decode(v_cell, cell.pack(15, 1
 parts = {name: open(os.path.join(HERE, name)).read() for name in split_dbc.FILES}
 check("split_dbc.py was run", parts == split_dbc.files())
 blocks = lambda text: re.findall(r"^BO_ .*\n(?: SG_ .*\n)*", text, re.M)
-esc, of_bms = (blocks(parts["vesc-can-%s.dbc" % x]) for x in ("esc", "bms"))
-check("messages of the parts", len(esc) > 30 and len(of_bms) > 9 and not set(esc) & set(of_bms) and set(esc + of_bms) < set(blocks(dbc)))
-check("messages in neither part", all(re.match(r"BO_ \d+ (IO_BOARD|PSW|GNSS)_", b) for b in set(blocks(dbc)) - set(esc + of_bms)))
+in_parts = sum((blocks(text) for text in parts.values()), [])
+check("messages of the parts", [len(blocks(text)) for text in parts.values()] == [31, 10, 4], [len(blocks(text)) for text in parts.values()])
+check("a message is in one part", len(in_parts) == len(set(in_parts)) and set(in_parts) < set(blocks(dbc)))
+check("messages in no part", all(re.match(r"BO_ \d+ (IO_BOARD|PSW)_", b) for b in set(blocks(dbc)) - set(in_parts)))
 for name, text in parts.items():
     own = set(re.findall(r"^BO_ (\d+) ", text, re.M))
     details = lambda t: [l for l in t.splitlines() if re.match(r"(CM_ (BO_|SG_)|VAL_|SIG_VALTYPE_) ", l)]

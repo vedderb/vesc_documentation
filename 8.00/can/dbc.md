@@ -1,6 +1,6 @@
 ---
 title: DBC files for the CAN messages
-keywords: dbc file, dbc download, can database, cantools, savvycan, canalyzer, busmaster, pcan, decode can log, import can messages, signals, vcu, data logger
+keywords: dbc file, gnss, gps, inject gps, send position, external gps, dbc download, can database, cantools, savvycan, canalyzer, busmaster, pcan, decode can log, import can messages, signals, vcu, data logger
 sources: bldc comm/comm_can.c decode_msg comm_can_send_status1, bldc bms.c bms_send_status_can, vesc_tool dbcfile.cpp
 ---
 
@@ -12,7 +12,8 @@ A DBC file tells CAN analyzers, loggers and other programs what the bytes of eac
 |---|---|
 | [vesc-can-esc.dbc](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can-esc.dbc) | Motor controllers: motor commands, status messages, settings and detection |
 | [vesc-can-bms.dbc](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can-bms.dbc) | BMS |
-| [vesc-can.dbc](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can.dbc) | All of them: both of the above, GNSS, IO boards and power switches |
+| [vesc-can-gnss.dbc](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can-gnss.dbc) | GNSS, such as GPS: position, height, speed and time |
+| [vesc-can.dbc](https://github.com/vedderb/vesc_documentation/blob/main/8.00/can/vesc-can.dbc) | All of them: the ones above, IO boards and power switches |
 
 The messages have the names from the [list of all commands](README.md#all-commands) without `CAN_PACKET_`, such as `STATUS_5` and `SET_CURRENT`. The values are in the units of these pages, so nothing has to be scaled.
 
@@ -34,6 +35,17 @@ open(FILE.replace(".dbc", "-%d.dbc" % DEVICE_ID), "w").write(text)
 ```
 
 The numbers in the files are `2147483648 + CAN ID`, as DBC files mark extended IDs with the highest bit. `STATUS` from ID 23 has the CAN ID `0x917`, so it is 2147485975.
+
+## Read and send positions
+
+A VESC Express with a GNSS receiver sends its position, when **Status Message Rate** in its settings is above 0. Read it with a copy of `vesc-can-gnss.dbc` that has the ID of the VESC Express.
+
+The same messages can come from another program or device. A VESC Express without a receiver then has a position for its log and its scripts, and scripts on motor controllers can use it too. The device ID does not matter, as long as no other device has it. A VESC Express with a receiver of its own does not use them.
+
+- Send all four messages for each position, in the order that they have in the file.
+- `TimeOfDay` is in UTC, and `Speed` in m/s.
+- Send the right date and time. A log with positions does not start before `GNSS_TIME` has arrived, and the date is a part of its file name.
+- Set `Hdop`, for example to 1, also when it is not known. VESC Tool leaves out the positions in a log where it is 0.
 
 ## Use it in VESC Tool
 

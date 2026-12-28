@@ -7148,7 +7148,7 @@ Log rate in Hz.
 If set to true the log device will append a timestamp to each sample.
 
 **append-gnss**  
-If set to true the log device will append a GNSS-position to each sample. This requires a GNSS-receiver on the log device and the log will not start until a valid position is available.
+If set to true the log device will append a GNSS-position to each sample. This requires a GNSS-receiver on the log device, or one that sends its position over CAN, and the log will not start until a valid position is available.
 
 ---
 
