@@ -7,6 +7,7 @@ Usage: check_can.py <bldc> <vesc_express> [git revision of bldc]
 - The bytes, types and scales of the tables with the code that decodes or sends the messages
 - The examples and the Python code of the pages with the real functions of the firmware, which are compiled for this
 - The bytes in the pictures of the pages with the tables and with what the firmware sends
+- The DBC file with the tables and with what the firmware sends
 """
 import ctypes, os, random, re, struct, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
@@ -51,7 +52,7 @@ for number, name in re.findall(r"^\| (\d+) \| (CAN_PACKET_\w+) \|", everything, 
     check("ID in a table", real.get(name) == int(number), (name, number))
 
 # Tables with bytes: name -> [(first byte, last byte, type, scale)]
-tables = {}
+tables, flags = {}, {}
 for page, text in pages.items():
     for part in re.split(r"^#{2,3} ", text, flags=re.M)[1:]:
         names = re.findall(r"CAN_PACKET_\w+", part.split("\n")[0])
@@ -60,6 +61,9 @@ for page, text in pages.items():
         for n in names:
             if rows:
                 tables[n] = [(int(a), int(b or a), t.strip(), s.strip()) for a, b, t, s in rows]
+                # The bits of a byte with several of them, as (highest, number of them)
+                flags[n] = {int(a): [(int(y or x), int(y or x) - int(x) + 1) for x, y in re.findall(r"[Bb]its? (\d)(?: - (\d))?", text)]
+                            for a, text in re.findall(r"^\| B(\d) \| ([^|\n]*[Bb]it \d[^|\n]*) \|", part, re.M)}
 
 SIZE = {"int8": 1, "uint8": 1, "int16": 2, "int32": 4, "float32": 4, "int64": 8, "56 bits": 7}
 for n, rows in tables.items():
@@ -305,9 +309,83 @@ lib.decode_current((ctypes.c_uint8 * 8)(*d), len(d))
 got = f32.in_dll(lib, "set_current").value, f32.in_dll(lib, "set_delay").value
 print("10 A with an off delay of 0.5 s is received as %.0f A and %.1f s" % got)
 
+# The DBC file. The layout of a signal is (start bit, length, sign, factor, is a float)
+dbc = open(os.path.join(HERE, "vesc-can.dbc")).read()
+example_id = 23
+floats = set(re.findall(r"^SIG_VALTYPE_ (\d+) (\w+) : 1;$", dbc, re.M))
+messages = {}
+for raw, name, size, body in re.findall(r"^BO_ (\d+) (\w+): (\d+) Vector__XXX\n((?: SG_ .*\n)*)\n", dbc, re.M):
+    n = "CAN_PACKET_" + name
+    signals = [(s, mux, (int(start), int(length), sign, float(factor), (raw, s) in floats)) for s, mux, start, length, sign, factor in
+               re.findall(r'^ SG_ (\w+)(?: (\w+))? : (\d+)\|(\d+)@0([+-]) \(([^,]+),0\) \[[^]|]+\|[^]|]+\] "[^"]*" Vector__XXX$', body, re.M)]
+    check("signals of " + n, len(signals) == body.count("\n") and len(set(s for s, _, _ in signals)) == len(signals), body)
+    check("ID of " + n, int(raw) == 0x80000000 | real.get(n, -1) << 8 | example_id, raw)
+    check("length of the names of " + n, max(map(len, [name] + [s for s, _, _ in signals])) <= 32)
+    want = []
+    rows = [(0, 3, "int32", scales[n])] if n in scales else tables.get(n, [])
+    for a, b, t, s in rows:
+        if a in flags.get(n, {}):
+            want += [(a * 8 + bit, length, "+", 1.0, False) for bit, length in flags[n][a]]
+        else:
+            scale = 1e16 if s == "10^16" else float(s) if s else 1.0
+            want.append((a * 8 + 7, (b - a + 1) * 8, "+" if t in ("uint8", "56 bits") else "-", 1 / scale, t == "float32"))
+    found = [x for i, x in enumerate(x for _, _, x in signals) if i < 5 or n not in ("CAN_PACKET_BMS_V_CELL", "CAN_PACKET_BMS_TEMPS")]
+    check("layout of " + n, len(want) == len(found) and all(x[:3] == y[:3] and abs(x[3] / y[3] - 1) < 1e-12 and x[4] == y[4] for x, y in zip(want, found)), "\n   page %s\n   file %s" % (want, found))
+    check("bytes of " + n, int(size) == (rows[-1][1] + 1 if rows else 0), size)
+    messages[int(raw)] = name, signals
+check("messages of the DBC file", {"CAN_PACKET_" + n for n, _ in messages.values()} == set(tables) | set(scales) | {"CAN_PACKET_SHUTDOWN"}, {"CAN_PACKET_" + n for n, _ in messages.values()} ^ (set(tables) | set(scales)))
+check("a line for each message", len(messages) == len(re.findall("^BO_ ", dbc, re.M)) == len(set(n for n, _ in messages.values())))
+for raw, s in re.findall(r"^(?:CM_ SG_|VAL_|SIG_VALTYPE_) (\d+) (\w+) ", dbc, re.M):
+    check("signal of the DBC file", s in [x for x, _, _ in messages[int(raw)][1]], (raw, s))
+for raw in re.findall(r"^CM_ BO_ (\d+) ", dbc, re.M):
+    check("message of the DBC file", int(raw) in messages, raw)
+for name, per_frame, count in (("BMS_V_CELL", 3, 50), ("BMS_TEMPS", 3, 50)):
+    signals = next(s for n, s in messages.values() if n == name)
+    check("numbers in " + name, signals[0][1] == "M" and [(int(re.search(r"\d+$", s).group(0)), mux, x[0]) for s, mux, x in signals[2:]] ==
+          [(k, "m%d" % (k // per_frame * per_frame), 23 + 16 * (k % per_frame)) for k in range(count)])
+
+def decode(message, data):
+    """The values that a program shows for a frame, from the DBC file alone"""
+    bits, res = int.from_bytes(data, "big"), {}
+    group = None
+    for s, mux, (start, length, sign, factor, is_float) in messages[message | 0x80000000][1]:
+        end = start // 8 * 8 + 7 - start % 8 + length
+        if end > len(data) * 8:
+            continue
+        v = bits >> (len(data) * 8 - end) & (1 << length) - 1
+        if is_float:
+            v = struct.unpack(">f", v.to_bytes(4, "big"))[0]
+        elif sign == "-" and v >> length - 1:
+            v -= 1 << length
+        group = "m%d" % v if mux == "M" else group
+        if mux in ("", "M", group):
+            res[s] = v * factor
+    return res
+
+near = lambda got, want: got.keys() == want.keys() and all(abs(got[k] - want[k]) < 1e-6 for k in want)
+for (i, d), want in zip(real_frames, ({"Current": 10}, {"Current": -10}, {"BrakeCurrent": 5}, {"Duty": 0.2}, {"Speed": 3000}, {"Position": 90}, {"CurrentRel": 0.5})):
+    check("the DBC file decodes a command", near(decode(i, d), want), (decode(i, d), want))
+check("the DBC file decodes status 1", near(decode(0x917, bytes.fromhex("00001AF4007B01C8")), {"Speed": 6900, "MotorCurrent": 12.3, "Duty": 0.456}))
+v_cell = real["CAN_PACKET_BMS_V_CELL"] << 8 | example_id
+check("the DBC file decodes cells", near(decode(v_cell, cell.pack(3, 16, 4101, 4100, 4098)), {"FirstCell": 3, "CellNum": 16, "Cell3": 4.101, "Cell4": 4.1, "Cell5": 4.098}))
+check("the DBC file decodes the last cells", near(decode(v_cell, cell.pack(15, 16, 4100, 0, 0)[:4]), {"FirstCell": 15, "CellNum": 16, "Cell15": 4.1}))
+
+# The Python program of the page that changes the device ID
+with tempfile.TemporaryDirectory() as tmp:
+    open(os.path.join(tmp, "vesc-can.dbc"), "w").write(dbc)
+    program = re.search(r"```python\n(.*?)```", pages["dbc.md"], re.S).group(1)
+    device = int(re.search(r"^DEVICE_ID = (\d+)$", program, re.M).group(1))
+    subprocess.run([sys.executable, "-I", "-c", program], cwd=tmp, check=True)
+    changed = open(os.path.join(tmp, "vesc-can-%d.dbc" % device)).read()
+numbers = lambda text: [int(x) for x in re.findall(r"(?:BO_|SG_|VAL_|SIG_VALTYPE_) (\d+) ", text)]
+check("the program changes the device ID", numbers(changed) == [x - example_id + device for x in numbers(dbc)])
+check("the program changes nothing else", re.sub(r"\b2147\d{6}\b", "", changed) == re.sub(r"\b2147\d{6}\b", "", dbc))
+version = os.path.basename(os.path.dirname(os.path.abspath(__file__)))
+check("link to the DBC file", "https://github.com/vedderb/vesc_documentation/blob/main/%s/can/vesc-can.dbc" % version in pages["dbc.md"])
+
 # Links
 for page, text in pages.items():
     for target in re.findall(r"\]\(([^)#]+)\)", text):
-        check("link in " + page, os.path.exists(os.path.join(HERE, target)), target)
+        check("link in " + page, target.startswith("https://") or os.path.exists(os.path.join(HERE, target)), target)
 print("%d checks, %d bad" % (checked, bad))
 sys.exit(bad != 0)

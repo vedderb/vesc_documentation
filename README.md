@@ -52,7 +52,7 @@ There is one branch, `main`, with a folder for each version of VESC Tool and the
 | Folder | What it has |
 |---|---|
 | `controllers` | The controllers of VESC Labs, their connectors and pins |
-| `encoders`, `faults`, `can` | Position sensors, fault codes and the CAN-bus |
+| `encoders`, `faults`, `can` | Position sensors, fault codes and the CAN-bus, with a DBC file |
 | `data-analysis`, `lispbm` | The pages of VESC Tool for data and for LispBM scripts |
 | `examples/lispbm`, `examples/qml` | The examples, in a folder for each subject |
 | `reference/lispbm` | The LispBM reference. `README.md` and `express_*.md` describe the extensions of the firmware, for motor controllers and the VESC Express. The rest is about LispBM itself and comes from the copy of it in `bldc`, on the branch of that version. |
