@@ -260,7 +260,8 @@ for name, link, cells, cur, burst in re.findall(r"^\| \[([^\]]+)\]\(#([^)]+)\) \
 
 FACTS = [
     ("can/dbc-editor.md", "`Msg_123`", "widgets/dbceditor.cpp", r'"Msg_" \+ QString::number\(id, 16\)'),
-    ("can/dbc-editor.md", "An ID with three digits", "widgets/dbceditor.cpp", r"id > 0x7FF \|\| hex\.size\(\) > 3"),
+    ("can/dbc-editor.md", "| Standard | 0x7FF (11 bits) | 0x123 |", "widgets/dbceditor.cpp", r"isExtended \|\| id > 0x7FF;"),
+    ("can/dbc-editor.md", "| Extended | 0x1FFFFFFF (29 bits) | 0x00000123 |", "widgets/dbceditor.cpp", r"id <= 0x1FFFFFFF"),
     ("can/dbc-editor.md", "This only marks them", "widgets/dbceditor.cpp", r"int DbcBitView::markedLength"),
     ("can/dbc-editor.md", "The signal keeps its bytes", "widgets/dbceditor.cpp", r"sig\.setBigEndian\(!sig\.bigEndian\)"),
     ("can/dbc-editor.md", "needs 32 or 64 bits", "dbcfile.cpp", r"valType == 1 && length == 32\) \|\| \(valType == 2 && length == 64"),

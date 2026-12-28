@@ -1,6 +1,6 @@
 ---
 title: DBC editor and CAN analyzer
-keywords: dbc editor, can analyzer, can tools, can sniffer, make a dbc file, create dbc, new dbc file, edit dbc, open dbc, decode can, reverse engineer can, unknown can device, other brand, signal, message, frame layout, bits, start bit, endian, byte order, motorola, intel, factor, offset, float, signed, multiplexed, mux, plot can, candump, can log, send can frame, send can message, repeat, beginner, tutorial
+keywords: dbc editor, can analyzer, can tools, can sniffer, make a dbc file, create dbc, new dbc file, edit dbc, open dbc, decode can, reverse engineer can, unknown can device, other brand, signal, message, frame layout, bits, start bit, endian, byte order, motorola, intel, factor, offset, float, signed, multiplexed, mux, plot can, candump, can log, send can frame, send can message, repeat, standard id, extended id, sid, eid, 11 bit, 29 bit, beginner, tutorial
 sources: vesc_tool widgets/dbceditor.cpp on_sigAddButton_clicked on_sigTable_cellDoubleClicked on_sigTable_itemChanged on_repeatButton_toggled, vesc_tool pages/pagecananalyzer.cpp on_changesButton_toggled on_openLogButton_clicked on_dbcButton_clicked, vesc_tool dbcfile.cpp valueText toLisp, vesc_express main/comm_can.c comm_can_fwd_frames
 ---
 
@@ -52,7 +52,14 @@ This example is for the battery above. It sends the ID 0x123 with the bytes `02 
 2. Select the row of the frame in **Analyzer** and press **Open in DBC Editor**. That adds a message with the name `Msg_123`.
 3. Double click on the name and type a better one, such as `Battery`.
 
-If the device is not connected, press **Add** below **Messages** and type the ID. An ID with three digits, such as 0x123, is a standard one. Write an extended ID with eight digits, such as 0x00000917.
+If the device is not connected, press **Add** below **Messages** and type the ID. Double click on **Type** to choose which kind of ID it is:
+
+| Type | Highest ID | Shown as |
+|---|---|---|
+| Standard | 0x7FF (11 bits) | 0x123 |
+| Extended | 0x1FFFFFFF (29 bits) | 0x00000123 |
+
+The same number in both is two different messages. If you choose the wrong one, no values show up. The VESC protocol only has extended IDs.
 
 ### Add the signals
 
