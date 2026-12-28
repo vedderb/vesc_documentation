@@ -380,7 +380,6 @@ def ui_window():
     p.buttons(127, 12, ("Analyzer", "DBC Editor", "Setup"), "Analyzer", BOX)
     p.area(127, 36, 176, 100)
     p.area(127, 144, 176, 28)
-    p.numbers((10, 12), (14, 129), (127, 12))
     return p.svg(188)
 
 

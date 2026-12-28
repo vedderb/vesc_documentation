@@ -22,13 +22,9 @@ This frame of a battery has two signals, the voltage in two bytes and the state 
 
 ## Open the page
 
-![The window of VESC Tool with the search and the list of pages on the left and the tabs at the top](img/ui-window.svg)
+Choose **CAN Tools** below **VESC Dev Tools** in the list on the left. The tabs **Analyzer** and **DBC Editor** are at the top:
 
-| | Where | What it is for |
-|---|---|---|
-| 1 | **Search** | Finds pages, settings and buttons by their name |
-| 2 | **CAN Tools** | The page, in the list below **VESC Dev Tools** |
-| 3 | **Analyzer** and **DBC Editor** | The two tabs of the page that are described here |
+![The window of VESC Tool with the list of pages on the left and the tabs at the top](img/ui-window.svg)
 
 ## Connect to the bus
 

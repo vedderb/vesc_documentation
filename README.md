@@ -87,7 +87,7 @@ sources: the files and functions that the page describes
 
 **The glossary** has a file for each term, with its `title` and optional `aliases`, which are other words for it that people search for. The text is Markdown without pictures. A term can link to a page of the newest version, such as `../8.00/can/README.md`, and VESC Tool opens that page of its own version. When a new version starts, change the links to it.
 
-**Pictures** are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme. Those of windows (`ui-*.svg`) have numbers, with a table below them that says what each part is, as the search and the assistants cannot read pictures. The ones in `reference/lispbm/images` are different: LispBM makes them from the code in its documentation, so don't edit them here.
+**Pictures** are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme. The search and the assistants cannot read pictures, so the text next to those of windows (`ui-*.svg`) has to say where things are too, with numbers and a table when there are many. The ones in `reference/lispbm/images` are different: LispBM makes them from the code in its documentation, so don't edit them here.
 
 **The DBC files** in `can/dbc` are made from `can/vesc-can.dbc` by `make_dbc.py`, so only change that one and run it.
 
