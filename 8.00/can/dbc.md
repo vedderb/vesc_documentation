@@ -169,8 +169,6 @@ The same messages can come from another program or device, with any of the GNSS 
 
 Open a file in **CAN Tools > DBC Editor**, or drop it on the window. **Analyzer** then shows the received frames with their names and values, and the editor shows the bits of each message and can send it. The frames come from a connected VESC Express, or from a motor controller with the [CAN mode Comm Bridge](setup.md#settings).
 
-The DBC editor does not decode float32 yet. It shows large numbers for them, which are the voltage, current and counters of the BMS and the height from GNSS.
-
 ## What is not in the files
 
 - [Long packets](long-packets.md), as they are split into several frames. Reading all values at once or the fault code needs a program.
