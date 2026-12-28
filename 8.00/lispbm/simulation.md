@@ -18,7 +18,7 @@ Before that, the simulation gets the imports and definitions of the file and the
 
 The sensors have fixed values, such as an input voltage of 50.4 V and a speed of 0.
 
-The button can be turned off with **Edit > Preferences > Show Run Button in the LispBM Editor**.
+The button can be turned off with **Edit > Preferences > Scripting > Show Run Button in the LispBM Editor**.
 
 ## The REPL
 

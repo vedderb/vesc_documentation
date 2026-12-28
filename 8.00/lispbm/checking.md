@@ -17,7 +17,7 @@ Hover over an underlined part to see what is wrong:
 
 When many names in a file are not found, or a file that it imports is missing, only those are marked that look like a misspelled one, as something else can define them.
 
-The check can be turned off with **Edit > Preferences > Check LispBM while Typing**.
+The check can be turned off with **Edit > Preferences > Scripting > Check LispBM while Typing**.
 
 ## All problems of a program
 

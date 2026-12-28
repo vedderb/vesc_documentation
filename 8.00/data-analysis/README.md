@@ -28,7 +28,7 @@ Realtime Data, IMU Data and BMS Data are empty until the data streams. Turn it o
 | IMU | IMU Data | 50 Hz |
 | BMS | BMS Data | 10 Hz |
 
-The rates are set in **Edit > Preferences > Data Polling**, from 0.1 to 200 Hz.
+The rates are set in **Edit > Preferences > Connection > Poll Rates**, from 0.1 to 200 Hz.
 
 The real rate can be lower. VESC Tool sends at most 100 requests per second for all live data together, and RT uses three of them for each update. RT therefore never gives more than 33 updates per second, and about 25 with the default rate. A slow connection, such as Bluetooth or a device that is reached over CAN, also lowers it. Realtime Data shows the real rate at the top right.
 

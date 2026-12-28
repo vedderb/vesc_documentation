@@ -67,7 +67,7 @@ If **Obs vs Enc** goes round and round while the motor runs, the ratio or the di
 
 ## Recording a log
 
-1. Choose the folder in **Edit > Preferences > Paths > RT Data Log**.
+1. Choose the folder in **Edit > Preferences > Folders > RT Data Log**.
 2. Turn on **RT**. Also turn on **IMU** if you want the IMU in the log.
 3. Press **Log** on the page. Press it again to stop.
 

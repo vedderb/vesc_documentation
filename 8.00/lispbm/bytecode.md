@@ -6,7 +6,7 @@ sources: vesc_tool codeloader.cpp lispCompile lispBytecodeSupported lispCompileO
 
 # LispBM bytecode
 
-With **Edit > Preferences > Compile to Bytecode on Upload**, the function definitions of the code and its imports are compiled to bytecode, which runs faster. The firmware has to support it, otherwise the code is uploaded as it is.
+With **Edit > Preferences > Scripting > Compile to Bytecode on Upload**, the function definitions of the code and its imports are compiled to bytecode, which runs faster. The firmware has to support it, otherwise the code is uploaded as it is.
 
 ## Which functions are compiled
 

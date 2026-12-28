@@ -61,7 +61,7 @@ The map only shows when the log has positions.
 
 - **With a computer**: press **Log** on [Realtime Data](realtime-data.md).
 - **Without a computer**: use a VESC Express with an SD card, and install the **LogUI** package on the motor controller. It records the controller, other devices on the CAN-bus, a BMS and the position. If the position is chosen, the log does not start until the receiver has found it.
-- **From your own script**: use `log-config-field`, `log-start` and `log-send-f32`. With the ID -1 the log goes to this page while it is recorded. When the script ends it with `log-stop`, it is saved in the folder in **Edit > Preferences > Paths > Local Logs**. VESC Tool creates the folder if needed. A log with fewer than 5 samples is not saved.
+- **From your own script**: use `log-config-field`, `log-start` and `log-send-f32`. With the ID -1 the log goes to this page while it is recorded. When the script ends it with `log-stop`, it is saved in the folder in **Edit > Preferences > Folders > Local Logs**. VESC Tool creates the folder if needed. A log with fewer than 5 samples is not saved.
 
 ## Export
 

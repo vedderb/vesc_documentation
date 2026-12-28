@@ -13,7 +13,7 @@ The code is checked as it is in the editor, also when it is not saved, together 
 ## Two ways to connect
 
 - The editor starts the server with the command `vesc_tool --lispServer`. It opens no window, and VESC Tool does not have to be running. If the editor does not find the command, use the full path of the program.
-- The editor connects to VESC Tool while that is running. Turn on **Edit > Preferences > Language Server for Other Editors on Port**, and use the address `127.0.0.1` with the port that is shown there. The code is then checked for the device that is connected. Only programs on the same computer can connect.
+- The editor connects to VESC Tool while that is running. Turn on **Edit > Preferences > Scripting > Language Server on Port**, and use the address `127.0.0.1` with the port that is shown there. The code is then checked for the device that is connected. Only programs on the same computer can connect.
 
 ## VS Code
 
