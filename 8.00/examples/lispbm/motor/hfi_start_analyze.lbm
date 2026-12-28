@@ -1,6 +1,6 @@
 (def samples 30) ; 0 - 300 A
 
-; Start with reasonable valies for something like a QS165
+; Start with reasonable values for something like a QS165
 (conf-set 'foc-hfi-amb-mode 2)
 (conf-set 'foc-hfi-start-samples 150)
 (conf-set 'foc-hfi-voltage-start 30.0)

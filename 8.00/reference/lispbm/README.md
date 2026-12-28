@@ -522,7 +522,11 @@ Example that samples the 100 measurements before a fault on ESC 10, and the ones
 (get-adc ch)
 ```
 
-Get ADC voltage on channel ch (0, 1, 2 or 3). The channels are the following:
+Get ADC voltage on channel ch. The result is 0.0 to 3.3 V over the whole range of the pin.
+
+On Express the channels 0 to 4 are the ADC pins, which are GPIO 0 to 4 on the ESP32-C3. Other channels give an error.
+
+On the ESC the channels are the following:
 
 **Channel 0:**  
 ADC1 on the COMM-port
@@ -585,7 +589,7 @@ Get decoded ADC value on channel ch (0 or 1). Decoded means that the voltage is 
 (systime)
 ```
 
-Get system time in ticks since boot.
+Get system time in ticks since boot. There are 10000 ticks per second on the ESC and 1000 on Express. Use secs-since to get the time since then in seconds on both.
 
 ---
 
@@ -619,7 +623,7 @@ Set AUX output ch (1 or 2) to state. Example:
 (set-aux 1 1) ; Set AUX1 to ON.
 ```
 
-Note: The AUX output mode must be set to Unused in Motor Settings->General->Advanced. Otherwise the firmware will change the AUX state directly after it is set using this function.
+Note: For AUX1 the AUX output mode in Motor Settings->General->Advanced has to be Unused, as the firmware changes the output by itself otherwise. Since firmware 6.05 this function sets the mode to Unused, but only until the controller restarts or the motor configuration is written, so it is best to change the setting too.
 
 ---
 
@@ -2587,7 +2591,7 @@ Set rpm over CAN-bus.
 (canset-pos id pos)
 ```
 
-Set position control in degrees over CAN-bus. Range 0.0 to 1.0.
+Set position control in degrees over CAN-bus. Range 0.0 to 360.0.
 
 ---
 
@@ -2894,7 +2898,7 @@ Same as (can-send-sid), but sends extended ID frame.
 
 | Platforms | Firmware |
 |---|---|
-| Express | 6.05+ |
+| ESC, Express | 6.05+ |
 
 ```clj
 (can-recv-sid optTimeout)
@@ -2907,6 +2911,8 @@ If a timeout occurs the symbol timeout will be returned, otherwise a list with t
 ```clj
 (id data)
 ```
+
+The frame only goes to the waiting thread, so an event handler does not get it as event-can-sid.
 
 Usage example:
 
@@ -2921,13 +2927,13 @@ Usage example:
 
 | Platforms | Firmware |
 |---|---|
-| Express | 6.05+ |
+| ESC, Express | 6.05+ |
 
 ```clj
 (can-recv-eid optTimeout)
 ```
 
-Same as (can-recv-sid), but waits for extended ID frame.
+Same as (can-recv-sid), but waits for extended ID frame, which the event handler does not get as event-can-eid.
 
 ---
 
@@ -4858,16 +4864,16 @@ Restore app configuration to the default values.
 | ESC | 6.05+ |
 
 ```clj
-(conf-dc-cal calUndriven)
+(conf-dc-cal optCalUndriven)
 ```
 
-Run FOC DC offset calibration. calUndriven can be set to true for including the undriven voltages in the calibration, which requires that the motor stands still. If the calibration fails nil is returned and on success a list with the new offsets in the following format is returned:
+Run FOC DC offset calibration. optCalUndriven can be set to true for including the undriven voltages in the calibration, which requires that the motor stands still. If the calibration fails nil is returned and on success a list with the new offsets in the following format is returned:
 
 ```clj
 (i0 i1 i2 v0 v1 v2 v0-undriven v1-undriven v2-undriven)
 ```
 
-Since firmware 6.06 the argument calUndriven can be omitted. When it is omitted no calibration is done and the offsets in use are returned.
+Since firmware 6.06 the argument optCalUndriven can be omitted. When it is omitted no calibration is done and the offsets in use are returned.
 
 ---
 
@@ -5716,10 +5722,10 @@ Examples:
 | ESC, Express | 6.00+ |
 
 ```clj
-(str-merge str1 str2 ...)
+(str-merge str1 ...)
 ```
 
-Merge a number of strings into one. Example:
+Merge one or more strings into one. Example:
 
 ```clj
 (str-merge "A" "bC" "D")
@@ -7057,13 +7063,13 @@ Amp hour counter. Used for calculating statistics.
 Amp hour counter charging. Used for calculating statistics.
 
 **roll**  
-IMU roll in degrees. Used for the IMU 3D plot.
+IMU roll in radians, as from get-imu-rpy. Used for the IMU 3D plot.
 
 **pitch**  
-IMU pitch in degrees. Used for the IMU 3D plot.
+IMU pitch in radians, as from get-imu-rpy. Used for the IMU 3D plot.
 
 **yaw**  
-IMU yaw in degrees. Used for the IMU 3D plot.
+IMU yaw in radians, as from get-imu-rpy. Used for the IMU 3D plot.
 
 **fault**  
 Fault code. Converted to a fault string in the VESC Tool log analysis tool.
@@ -7702,7 +7708,7 @@ When a SD-card is present in the VESC Express files can be listed, read, written
 (f-connect pin-mosi pin-miso pin-sck pin-cs optSpiSpeed)
 ```
 
-Connect SD-card on pin-mosi, pin-miso, pin-sck and pin-cs. The optional argument optSpiSpeed can be used to specify the SPI speed (default 20000 Hz). Returns true on success, nil otherwise.  
+Connect SD-card on pin-mosi, pin-miso, pin-sck and pin-cs. The optional argument optSpiSpeed can be used to specify the SPI speed in kHz (default 20000). Returns true on success, nil otherwise.  
   
 **NOTE**  
 This is only needed if you connect a memory card manually to hardware that does not come with one. Hardware such as the [VESC Nanolog](https://www.vesclabs.com/product/vl-nanolog/) already has the memory card connected and initialized, so you can use the file operations right away.
@@ -7719,7 +7725,7 @@ This is only needed if you connect a memory card manually to hardware that does 
 (f-connect-nand pin-mosi pin-miso pin-sck pin-cs optSpiSpeed)
 ```
 
-Connect NAND-flash memory on pin-mosi, pin-miso, pin-sck and pin-cs. The optional argument optSpiSpeed can be used to specify the SPI speed (default 20000 Hz). Returns true on success, nil otherwise.
+Connect NAND-flash memory on pin-mosi, pin-miso, pin-sck and pin-cs. The optional argument optSpiSpeed can be used to specify the SPI speed in kHz (default 20000). Returns true on success, nil otherwise.
 
 ---
 

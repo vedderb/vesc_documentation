@@ -3,7 +3,7 @@
 ; How to use
 ; 1. Spin the motor slowly until s-min, s-max, c-min and c-max don't change any more
 ; 2. The amplitudes and offsets are now in s-amp, s-ofs, c-amp and c-ofs
-; 3. Go to FOC->Encoder and enter the calculated amplitudes and offsets
+; 3. Go to Motor Settings->General->Sensors and enter the calculated amplitudes and offsets
 
 (def raw-sin (get-adc 20))
 (def raw-cos (get-adc 21))

@@ -127,7 +127,7 @@
         (0xA4) ; Dis ent disp on
         (0xA6) ; Dis normal
         (0x2E) ; Deactivate scroll
-        (0xAF) ; Disaply on
+        (0xAF) ; Display on
 ))
 
 (i2c-start 'rate-700k)

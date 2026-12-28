@@ -1,10 +1,10 @@
-; This example comminucates with a Grayhill 3J Gen 2.0 Joystick. It
+; This example communicates with a Grayhill 3J Gen 2.0 Joystick. It
 ; uses the J1939 CAN-standard.
 
 (def js-sa 0xF1) ; Grayhill joystick source address
 (def my-id 2)
 
-; ID to send data to the joysick
+; ID to send data to the joystick
 (def id-send (bits-enc-int (bits-enc-int 0x18EF0000u32 8 js-sa 8) 0 my-id 8))
 
 ; Received X- and Y-axis values from the joystick

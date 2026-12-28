@@ -62,7 +62,7 @@ Item {
         return xMin
     }
     
-    // Maximum valie for the x-axis in the plot
+    // Maximum value for the x-axis in the plot
     function xAxisMax() {
         return xMax
     }
