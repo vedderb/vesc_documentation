@@ -74,6 +74,8 @@ The messages of the VESC protocol have extended IDs, so `proc-eid` gets those to
 
 They take the highest byte first. Many devices send the lowest byte first. For them, add `'little-endian`, as in `(bufget-u16 data 0 'little-endian)`.
 
+The [DBC editor](dbc-editor.md) of VESC Tool can write the code for all values of a message.
+
 Here a battery sends its voltage in steps of 0.1 V in bytes 0 and 1, and the state of charge (SOC) in percent in byte 2:
 
 ![The bytes of the frame with voltage and charge](img/lispbm-frame.svg)

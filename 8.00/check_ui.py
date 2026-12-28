@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks the pages about VESC Tool, LispBM, faults and encoders against the source code.
+"""Checks the pages about VESC Tool, LispBM, faults, encoders and the DBC editor against the source code.
 
 check_ui.py [folder of vesc_tool]
 
@@ -93,7 +93,7 @@ def anchors(path):
     # As HelpSearch::anchor
     return {re.sub(r"[^\w -]", "", h.strip().lower()).replace(" ", "-") for h in re.findall(r"^#+ (.*)$", read(path), re.M)}
 
-pages = [f for d in FOLDERS for f in sorted(glob.glob(os.path.join(HERE, d, "*.md")))]
+pages = [f for d in FOLDERS for f in sorted(glob.glob(os.path.join(HERE, d, "*.md")))] + [HERE + "/can/dbc-editor.md"]
 for f in pages:
     page, body = os.path.relpath(f, HERE), read(f)
     head = body.split("---")[1]
@@ -259,6 +259,12 @@ for name, link, cells, cur, burst in re.findall(r"^\| \[([^\]]+)\]\(#([^)]+)\) \
     check(("with %s, rated" % cells) in (line if "Battery" in line else text), "controllers/README.md: battery of %s in its section" % name)
 
 FACTS = [
+    ("can/dbc-editor.md", "`Msg_123`", "widgets/dbceditor.cpp", r'"Msg_" \+ QString::number\(id, 16\)'),
+    ("can/dbc-editor.md", "An ID with three digits", "widgets/dbceditor.cpp", r"id > 0x7FF \|\| hex\.size\(\) > 3"),
+    ("can/dbc-editor.md", "This only marks them", "widgets/dbceditor.cpp", r"int DbcBitView::markedLength"),
+    ("can/dbc-editor.md", "needs 32 or 64 bits", "dbcfile.cpp", r"valType == 1 && length == 32\) \|\| \(valType == 2 && length == 64"),
+    ("can/dbc-editor.md", "every 100 ms when that is empty", "widgets/dbceditor.cpp", r"cycleTime > 0 \? msg->cycleTime : 100\)"),
+    ("can/dbc-editor.md", "before the first byte that is -1", "pages/pagecananalyzer.cpp", r"if \(i >= 0\) \{\s*vb\.vbAppendUint8"),
     ("README.md", "at most 100 requests per second", "pollmanager.cpp", r"mPollTimer\.start\(10\)"),
     ("README.md", "RT uses three of them", "mainwindow.cpp", r"actionRtData->isChecked\(\)\) \{\s*(mPollManager\.pollField\(\w+\);\s*){3}m"),
     ("README.md", "| RT | Realtime Data | 50 Hz |", "mainwindow.cpp", r'"poll_rate_rt_data", 50'),
@@ -462,6 +468,8 @@ print("%d pages, %d checks, %d bad" % (len(pages), checks, bad))
 sys.exit(1 if bad else 0)
 
 SAID_LIST = """
+a motor command makes the motor run.
+when you change it to big, also change start
 rt
 str365 io
 pack shows 0 v and there are no cells

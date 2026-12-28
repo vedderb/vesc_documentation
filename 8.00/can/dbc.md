@@ -167,7 +167,7 @@ The same messages can come from another program or device, with any of the GNSS 
 
 ## Use it in VESC Tool
 
-Open a file in **CAN Tools > DBC Editor**, or drop it on the window. **Analyzer** then shows the received frames with their names and values, and the editor shows the bits of each message and can send it. The frames come from a connected VESC Express, or from a motor controller with the [CAN mode Comm Bridge](setup.md#settings).
+Open a file in **CAN Tools > DBC Editor**, or drop it on the window. **Analyzer** then shows the received frames with their names and values, and the editor can send them. The page about the [DBC editor](dbc-editor.md) explains it step by step, from the connection to files for other devices.
 
 ## What is not in the files
 

@@ -318,6 +318,24 @@ def lispbm_frame():
     return p.svg(y + 10)
 
 
+def dbc_bits():
+    """The bits of a frame as the DBC editor shows them, with those of one signal marked, and where it starts"""
+    p, left, top, w, h = Picture(), 58, 28, 31.5, 28
+    for bit in range(8):
+        p.text(left + w * (7.5 - bit), top - 8, str(bit), "middle", MUTED, 12)
+    for byte in range(3):
+        p.text(10, top + h * byte + 18, "Byte %d" % byte, color=MUTED, size=12)
+        for bit in range(8 if byte < 2 else 0):
+            n = 8 * byte + bit
+            start = {7: YELLOW, 0: GREEN}.get(n)
+            p.out.append('<rect x="%g" y="%g" width="%g" height="%g" rx="3" fill="%s" stroke="%s" stroke-width="1.5"/>' % (
+                left + w * (7 - bit) + 1.5, top + h * byte + 1.5, w - 3, h - 3, start or BOX, ORANGE))
+            p.text(left + w * (7.5 - bit), top + h * byte + 18, str(n), "middle", BACK if start else TEXT, 12, bool(start))
+    p.out.append('<rect x="%g" y="%g" width="%g" height="%g" rx="3" fill="%s"/>' % (left + 1.5, top + 2 * h + 1.5, 8 * w - 3, h - 3, BLUE))
+    p.text(left + 4 * w, top + 2 * h + 18, "SOC, bits 16 to 23", "middle", BACK, 12, True)
+    return p.svg(p.legend(top + 3 * h + 10, {YELLOW: ("Start with Big", ()), GREEN: ("Start with Little", ())}) + 4)
+
+
 def can_wiring():
     """Devices on the two wires of the bus"""
     p, high, low = Picture(), 104, 122
@@ -640,6 +658,7 @@ PICTURES = {
     "can/img/split-packet.svg": split_packet,
     "can/img/bms-cells.svg": bms_cells,
     "can/img/lispbm-frame.svg": lispbm_frame,
+    "can/img/dbc-bits.svg": dbc_bits,
     "encoders/img/sensor-port.svg": sensor_port,
     **{"encoders/img/%s.svg" % name: (lambda drawn=drawn: connectors(*drawn)) for name, drawn in ENCODERS.items()},
     "faults/img/led-blinks.svg": led_blinks,
