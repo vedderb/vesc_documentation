@@ -6,19 +6,19 @@ BS_:
 
 BU_:
 
-BO_ 2147493399 BMS_V_TOT: 8 Vector__XXX
+BO_ 2147493397 BMS_V_TOT: 8 Vector__XXX
  SG_ TotalVoltage : 7|32@0- (1,0) [0|0] "V" Vector__XXX
  SG_ ChargeVoltage : 39|32@0- (1,0) [0|0] "V" Vector__XXX
 
-BO_ 2147493655 BMS_I: 8 Vector__XXX
+BO_ 2147493653 BMS_I: 8 Vector__XXX
  SG_ Current : 7|32@0- (1,0) [0|0] "A" Vector__XXX
  SG_ CurrentIc : 39|32@0- (1,0) [0|0] "A" Vector__XXX
 
-BO_ 2147493911 BMS_AH_WH: 8 Vector__XXX
+BO_ 2147493909 BMS_AH_WH: 8 Vector__XXX
  SG_ AmpHours : 7|32@0- (1,0) [0|0] "Ah" Vector__XXX
  SG_ WattHours : 39|32@0- (1,0) [0|0] "Wh" Vector__XXX
 
-BO_ 2147494167 BMS_V_CELL: 8 Vector__XXX
+BO_ 2147494165 BMS_V_CELL: 8 Vector__XXX
  SG_ FirstCell M : 7|8@0+ (1,0) [0|255] "" Vector__XXX
  SG_ CellNum : 15|8@0+ (1,0) [0|255] "" Vector__XXX
  SG_ Cell0 m0 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
@@ -72,11 +72,11 @@ BO_ 2147494167 BMS_V_CELL: 8 Vector__XXX
  SG_ Cell48 m48 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
  SG_ Cell49 m48 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
 
-BO_ 2147494423 BMS_BAL: 8 Vector__XXX
+BO_ 2147494421 BMS_BAL: 8 Vector__XXX
  SG_ CellNum : 7|8@0+ (1,0) [0|255] "" Vector__XXX
  SG_ Balancing : 15|56@0+ (1,0) [0|0] "" Vector__XXX
 
-BO_ 2147494679 BMS_TEMPS: 8 Vector__XXX
+BO_ 2147494677 BMS_TEMPS: 8 Vector__XXX
  SG_ FirstSensor M : 7|8@0+ (1,0) [0|255] "" Vector__XXX
  SG_ SensorNum : 15|8@0+ (1,0) [0|255] "" Vector__XXX
  SG_ Temp0 m0 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
@@ -130,13 +130,13 @@ BO_ 2147494679 BMS_TEMPS: 8 Vector__XXX
  SG_ Temp48 m48 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
  SG_ Temp49 m48 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
 
-BO_ 2147494935 BMS_HUM: 8 Vector__XXX
+BO_ 2147494933 BMS_HUM: 8 Vector__XXX
  SG_ TempHumSensor : 7|16@0- (0.01,0) [0|0] "degC" Vector__XXX
  SG_ Humidity : 23|16@0- (0.01,0) [0|0] "%" Vector__XXX
  SG_ TempIc : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
  SG_ Pressure : 55|16@0- (10,0) [0|0] "Pa" Vector__XXX
 
-BO_ 2147495191 BMS_SOC_SOH_TEMP_STAT: 8 Vector__XXX
+BO_ 2147495189 BMS_SOC_SOH_TEMP_STAT: 8 Vector__XXX
  SG_ CellMin : 7|16@0- (0.001,0) [0|0] "V" Vector__XXX
  SG_ CellMax : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
  SG_ StateOfCharge : 39|8@0+ (0.00392156862745098,0) [0|1] "" Vector__XXX
@@ -147,29 +147,29 @@ BO_ 2147495191 BMS_SOC_SOH_TEMP_STAT: 8 Vector__XXX
  SG_ ChargeAllowed : 58|1@0+ (1,0) [0|1] "" Vector__XXX
  SG_ DataVersion : 63|4@0+ (1,0) [0|15] "" Vector__XXX
 
-BO_ 2147497239 BMS_AH_WH_CHG_TOTAL: 8 Vector__XXX
+BO_ 2147497237 BMS_AH_WH_CHG_TOTAL: 8 Vector__XXX
  SG_ AmpHours : 7|32@0- (1,0) [0|0] "Ah" Vector__XXX
  SG_ WattHours : 39|32@0- (1,0) [0|0] "Wh" Vector__XXX
 
-BO_ 2147497495 BMS_AH_WH_DIS_TOTAL: 8 Vector__XXX
+BO_ 2147497493 BMS_AH_WH_DIS_TOTAL: 8 Vector__XXX
  SG_ AmpHours : 7|32@0- (1,0) [0|0] "Ah" Vector__XXX
  SG_ WattHours : 39|32@0- (1,0) [0|0] "Wh" Vector__XXX
 
-CM_ "BMS only. One frame commands and messages of VESC-based devices, for the device ID 23. https://vesc-project.com/docs/can/dbc/";
-CM_ SG_ 2147493655 Current "Negative while charging";
-CM_ SG_ 2147493655 CurrentIc "Measured by the BMS chip. Negative while charging.";
-CM_ BO_ 2147494167 "Up to three cells in each frame";
-CM_ SG_ 2147494167 FirstCell "Number of the first cell in this frame";
-CM_ SG_ 2147494423 Balancing "One bit per cell. Cell 0 is the lowest bit.";
-CM_ BO_ 2147494679 "Up to three sensors in each frame";
-CM_ SG_ 2147494679 FirstSensor "Number of the first sensor in this frame";
-SIG_VALTYPE_ 2147493399 TotalVoltage : 1;
-SIG_VALTYPE_ 2147493399 ChargeVoltage : 1;
-SIG_VALTYPE_ 2147493655 Current : 1;
-SIG_VALTYPE_ 2147493655 CurrentIc : 1;
-SIG_VALTYPE_ 2147493911 AmpHours : 1;
-SIG_VALTYPE_ 2147493911 WattHours : 1;
-SIG_VALTYPE_ 2147497239 AmpHours : 1;
-SIG_VALTYPE_ 2147497239 WattHours : 1;
-SIG_VALTYPE_ 2147497495 AmpHours : 1;
-SIG_VALTYPE_ 2147497495 WattHours : 1;
+CM_ "BMS only. One frame commands and messages of VESC-based devices. https://vesc-project.com/docs/can/dbc/";
+CM_ SG_ 2147493653 Current "Negative while charging";
+CM_ SG_ 2147493653 CurrentIc "Measured by the BMS chip. Negative while charging.";
+CM_ BO_ 2147494165 "Up to three cells in each frame";
+CM_ SG_ 2147494165 FirstCell "Number of the first cell in this frame";
+CM_ SG_ 2147494421 Balancing "One bit per cell. Cell 0 is the lowest bit.";
+CM_ BO_ 2147494677 "Up to three sensors in each frame";
+CM_ SG_ 2147494677 FirstSensor "Number of the first sensor in this frame";
+SIG_VALTYPE_ 2147493397 TotalVoltage : 1;
+SIG_VALTYPE_ 2147493397 ChargeVoltage : 1;
+SIG_VALTYPE_ 2147493653 Current : 1;
+SIG_VALTYPE_ 2147493653 CurrentIc : 1;
+SIG_VALTYPE_ 2147493909 AmpHours : 1;
+SIG_VALTYPE_ 2147493909 WattHours : 1;
+SIG_VALTYPE_ 2147497237 AmpHours : 1;
+SIG_VALTYPE_ 2147497237 WattHours : 1;
+SIG_VALTYPE_ 2147497493 AmpHours : 1;
+SIG_VALTYPE_ 2147497493 WattHours : 1;

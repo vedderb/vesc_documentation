@@ -1,0 +1,362 @@
+VERSION ""
+
+NS_ :
+
+BS_:
+
+BU_:
+
+BO_ 2147483669 SET_DUTY: 4 Vector__XXX
+ SG_ Duty : 7|32@0- (1e-05,0) [-1|1] "" Vector__XXX
+
+BO_ 2147483925 SET_CURRENT: 4 Vector__XXX
+ SG_ Current : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147484181 SET_CURRENT_BRAKE: 4 Vector__XXX
+ SG_ BrakeCurrent : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147484437 SET_RPM: 4 Vector__XXX
+ SG_ Speed : 7|32@0- (1,0) [0|0] "ERPM" Vector__XXX
+
+BO_ 2147484693 SET_POS: 4 Vector__XXX
+ SG_ Position : 7|32@0- (1e-06,0) [0|360] "deg" Vector__XXX
+
+BO_ 2147485973 STATUS: 8 Vector__XXX
+ SG_ Speed : 7|32@0- (1,0) [0|0] "ERPM" Vector__XXX
+ SG_ MotorCurrent : 39|16@0- (0.1,0) [0|0] "A" Vector__XXX
+ SG_ Duty : 55|16@0- (0.001,0) [-1|1] "" Vector__XXX
+
+BO_ 2147486229 SET_CURRENT_REL: 4 Vector__XXX
+ SG_ CurrentRel : 7|32@0- (1e-05,0) [-1|1] "" Vector__XXX
+
+BO_ 2147486485 SET_CURRENT_BRAKE_REL: 4 Vector__XXX
+ SG_ BrakeCurrentRel : 7|32@0- (1e-05,0) [0|1] "" Vector__XXX
+
+BO_ 2147486741 SET_CURRENT_HANDBRAKE: 4 Vector__XXX
+ SG_ HandbrakeCurrent : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147486997 SET_CURRENT_HANDBRAKE_REL: 4 Vector__XXX
+ SG_ HandbrakeCurrentRel : 7|32@0- (1e-05,0) [0|1] "" Vector__XXX
+
+BO_ 2147487253 STATUS_2: 8 Vector__XXX
+ SG_ ChargeUsed : 7|32@0- (0.0001,0) [0|0] "Ah" Vector__XXX
+ SG_ ChargeRegenerated : 39|32@0- (0.0001,0) [0|0] "Ah" Vector__XXX
+
+BO_ 2147487509 STATUS_3: 8 Vector__XXX
+ SG_ EnergyUsed : 7|32@0- (0.0001,0) [0|0] "Wh" Vector__XXX
+ SG_ EnergyRegenerated : 39|32@0- (0.0001,0) [0|0] "Wh" Vector__XXX
+
+BO_ 2147487765 STATUS_4: 8 Vector__XXX
+ SG_ TempMosfet : 7|16@0- (0.1,0) [0|0] "degC" Vector__XXX
+ SG_ TempMotor : 23|16@0- (0.1,0) [0|0] "degC" Vector__XXX
+ SG_ InputCurrent : 39|16@0- (0.1,0) [0|0] "A" Vector__XXX
+ SG_ PidPosition : 55|16@0- (0.02,0) [0|0] "deg" Vector__XXX
+
+BO_ 2147488021 PING: 1 Vector__XXX
+ SG_ SenderId : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2147488277 PONG: 2 Vector__XXX
+ SG_ DeviceId : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ DeviceType : 15|8@0+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2147488533 DETECT_APPLY_ALL_FOC: 6 Vector__XXX
+ SG_ SenderId : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ ActivateStatus : 15|8@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ MaxPowerLoss : 23|32@0- (0.001,0) [0|0] "W" Vector__XXX
+
+BO_ 2147488789 DETECT_APPLY_ALL_FOC_RES: 1 Vector__XXX
+ SG_ Result : 7|8@0- (1,0) [0|0] "" Vector__XXX
+
+BO_ 2147489045 CONF_CURRENT_LIMITS: 8 Vector__XXX
+ SG_ MotorCurrentMaxBrake : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ MotorCurrentMax : 39|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147489301 CONF_STORE_CURRENT_LIMITS: 8 Vector__XXX
+ SG_ MotorCurrentMaxBrake : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ MotorCurrentMax : 39|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147489557 CONF_CURRENT_LIMITS_IN: 8 Vector__XXX
+ SG_ BatteryCurrentMaxRegen : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ BatteryCurrentMax : 39|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147489813 CONF_STORE_CURRENT_LIMITS_IN: 8 Vector__XXX
+ SG_ BatteryCurrentMaxRegen : 7|32@0- (0.001,0) [0|0] "A" Vector__XXX
+ SG_ BatteryCurrentMax : 39|32@0- (0.001,0) [0|0] "A" Vector__XXX
+
+BO_ 2147490069 CONF_FOC_ERPMS: 8 Vector__XXX
+ SG_ OpenloopErpm : 7|32@0- (0.001,0) [0|0] "ERPM" Vector__XXX
+ SG_ SensorlessErpm : 39|32@0- (0.001,0) [0|0] "ERPM" Vector__XXX
+
+BO_ 2147490325 CONF_STORE_FOC_ERPMS: 8 Vector__XXX
+ SG_ OpenloopErpm : 7|32@0- (0.001,0) [0|0] "ERPM" Vector__XXX
+ SG_ SensorlessErpm : 39|32@0- (0.001,0) [0|0] "ERPM" Vector__XXX
+
+BO_ 2147490581 STATUS_5: 8 Vector__XXX
+ SG_ Tachometer : 7|32@0- (1,0) [0|0] "" Vector__XXX
+ SG_ InputVoltage : 39|16@0- (0.1,0) [0|0] "V" Vector__XXX
+ SG_ Reserved : 55|16@0- (1,0) [0|0] "" Vector__XXX
+
+BO_ 2147491093 CONF_BATTERY_CUT: 8 Vector__XXX
+ SG_ CutoffStart : 7|32@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ CutoffEnd : 39|32@0- (0.001,0) [0|0] "V" Vector__XXX
+
+BO_ 2147491349 CONF_STORE_BATTERY_CUT: 8 Vector__XXX
+ SG_ CutoffStart : 7|32@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ CutoffEnd : 39|32@0- (0.001,0) [0|0] "V" Vector__XXX
+
+BO_ 2147491605 SHUTDOWN: 0 Vector__XXX
+
+BO_ 2147491861 IO_BOARD_ADC_1_TO_4: 8 Vector__XXX
+ SG_ Adc1 : 7|16@0- (0.01,0) [0|0] "V" Vector__XXX
+ SG_ Adc2 : 23|16@0- (0.01,0) [0|0] "V" Vector__XXX
+ SG_ Adc3 : 39|16@0- (0.01,0) [0|0] "V" Vector__XXX
+ SG_ Adc4 : 55|16@0- (0.01,0) [0|0] "V" Vector__XXX
+
+BO_ 2147492117 IO_BOARD_ADC_5_TO_8: 8 Vector__XXX
+ SG_ Adc5 : 7|16@0- (0.01,0) [0|0] "V" Vector__XXX
+ SG_ Adc6 : 23|16@0- (0.01,0) [0|0] "V" Vector__XXX
+ SG_ Adc7 : 39|16@0- (0.01,0) [0|0] "V" Vector__XXX
+ SG_ Adc8 : 55|16@0- (0.01,0) [0|0] "V" Vector__XXX
+
+BO_ 2147492885 IO_BOARD_SET_OUTPUT_DIGITAL: 3 Vector__XXX
+ SG_ Channel : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ AlwaysOne : 15|8@0+ (1,0) [1|1] "" Vector__XXX
+ SG_ On : 23|8@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 2147493141 IO_BOARD_SET_OUTPUT_PWM: 3 Vector__XXX
+ SG_ Channel : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ Duty : 15|16@0- (0.001,0) [0|1] "" Vector__XXX
+
+BO_ 2147493397 BMS_V_TOT: 8 Vector__XXX
+ SG_ TotalVoltage : 7|32@0- (1,0) [0|0] "V" Vector__XXX
+ SG_ ChargeVoltage : 39|32@0- (1,0) [0|0] "V" Vector__XXX
+
+BO_ 2147493653 BMS_I: 8 Vector__XXX
+ SG_ Current : 7|32@0- (1,0) [0|0] "A" Vector__XXX
+ SG_ CurrentIc : 39|32@0- (1,0) [0|0] "A" Vector__XXX
+
+BO_ 2147493909 BMS_AH_WH: 8 Vector__XXX
+ SG_ AmpHours : 7|32@0- (1,0) [0|0] "Ah" Vector__XXX
+ SG_ WattHours : 39|32@0- (1,0) [0|0] "Wh" Vector__XXX
+
+BO_ 2147494165 BMS_V_CELL: 8 Vector__XXX
+ SG_ FirstCell M : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ CellNum : 15|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ Cell0 m0 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell1 m0 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell2 m0 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell3 m3 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell4 m3 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell5 m3 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell6 m6 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell7 m6 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell8 m6 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell9 m9 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell10 m9 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell11 m9 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell12 m12 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell13 m12 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell14 m12 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell15 m15 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell16 m15 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell17 m15 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell18 m18 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell19 m18 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell20 m18 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell21 m21 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell22 m21 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell23 m21 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell24 m24 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell25 m24 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell26 m24 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell27 m27 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell28 m27 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell29 m27 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell30 m30 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell31 m30 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell32 m30 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell33 m33 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell34 m33 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell35 m33 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell36 m36 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell37 m36 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell38 m36 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell39 m39 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell40 m39 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell41 m39 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell42 m42 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell43 m42 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell44 m42 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell45 m45 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell46 m45 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell47 m45 : 55|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell48 m48 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Cell49 m48 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+
+BO_ 2147494421 BMS_BAL: 8 Vector__XXX
+ SG_ CellNum : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ Balancing : 15|56@0+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 2147494677 BMS_TEMPS: 8 Vector__XXX
+ SG_ FirstSensor M : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ SensorNum : 15|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ Temp0 m0 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp1 m0 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp2 m0 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp3 m3 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp4 m3 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp5 m3 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp6 m6 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp7 m6 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp8 m6 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp9 m9 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp10 m9 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp11 m9 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp12 m12 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp13 m12 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp14 m12 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp15 m15 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp16 m15 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp17 m15 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp18 m18 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp19 m18 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp20 m18 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp21 m21 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp22 m21 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp23 m21 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp24 m24 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp25 m24 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp26 m24 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp27 m27 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp28 m27 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp29 m27 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp30 m30 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp31 m30 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp32 m30 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp33 m33 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp34 m33 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp35 m33 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp36 m36 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp37 m36 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp38 m36 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp39 m39 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp40 m39 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp41 m39 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp42 m42 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp43 m42 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp44 m42 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp45 m45 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp46 m45 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp47 m45 : 55|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp48 m48 : 23|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Temp49 m48 : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+
+BO_ 2147494933 BMS_HUM: 8 Vector__XXX
+ SG_ TempHumSensor : 7|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Humidity : 23|16@0- (0.01,0) [0|0] "%" Vector__XXX
+ SG_ TempIc : 39|16@0- (0.01,0) [0|0] "degC" Vector__XXX
+ SG_ Pressure : 55|16@0- (10,0) [0|0] "Pa" Vector__XXX
+
+BO_ 2147495189 BMS_SOC_SOH_TEMP_STAT: 8 Vector__XXX
+ SG_ CellMin : 7|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ CellMax : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ StateOfCharge : 39|8@0+ (0.00392156862745098,0) [0|1] "" Vector__XXX
+ SG_ StateOfHealth : 47|8@0+ (0.00392156862745098,0) [0|1] "" Vector__XXX
+ SG_ TempCellMax : 55|8@0- (1,0) [0|0] "degC" Vector__XXX
+ SG_ Charging : 56|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ Balancing : 57|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ ChargeAllowed : 58|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ DataVersion : 63|4@0+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 2147495445 PSW_STAT: 7 Vector__XXX
+ SG_ InputVoltage : 7|16@0- (0.1,0) [0|0] "V" Vector__XXX
+ SG_ OutputVoltage : 23|16@0- (0.1,0) [0|0] "V" Vector__XXX
+ SG_ Temperature : 39|16@0- (0.1,0) [0|0] "degC" Vector__XXX
+ SG_ OutputOn : 48|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ PrechargeOn : 49|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ DischargeOn : 50|1@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 2147495701 PSW_SWITCH: 2 Vector__XXX
+ SG_ On : 7|8@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ Plot : 15|8@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 2147497237 BMS_AH_WH_CHG_TOTAL: 8 Vector__XXX
+ SG_ AmpHours : 7|32@0- (1,0) [0|0] "Ah" Vector__XXX
+ SG_ WattHours : 39|32@0- (1,0) [0|0] "Wh" Vector__XXX
+
+BO_ 2147497493 BMS_AH_WH_DIS_TOTAL: 8 Vector__XXX
+ SG_ AmpHours : 7|32@0- (1,0) [0|0] "Ah" Vector__XXX
+ SG_ WattHours : 39|32@0- (1,0) [0|0] "Wh" Vector__XXX
+
+BO_ 2147497749 UPDATE_PID_POS_OFFSET: 5 Vector__XXX
+ SG_ AngleNow : 7|32@0- (0.0001,0) [0|0] "deg" Vector__XXX
+ SG_ Store : 39|8@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 2147498005 POLL_ROTOR_POS: 4 Vector__XXX
+ SG_ EncoderAngle : 7|32@0- (1e-05,0) [0|0] "deg" Vector__XXX
+
+BO_ 2147498517 STATUS_6: 8 Vector__XXX
+ SG_ Adc1 : 7|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Adc2 : 23|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Adc3 : 39|16@0- (0.001,0) [0|0] "V" Vector__XXX
+ SG_ Ppm : 55|16@0- (0.001,0) [-1|1] "" Vector__XXX
+
+BO_ 2147498773 GNSS_TIME: 8 Vector__XXX
+ SG_ TimeOfDay : 7|32@0- (1,0) [0|86400000] "ms" Vector__XXX
+ SG_ Year : 39|16@0- (1,0) [0|0] "" Vector__XXX
+ SG_ Month : 55|8@0+ (1,0) [1|12] "" Vector__XXX
+ SG_ Day : 63|8@0+ (1,0) [1|31] "" Vector__XXX
+
+BO_ 2147499029 GNSS_LAT: 8 Vector__XXX
+ SG_ Latitude : 7|64@0- (1e-16,0) [-90|90] "deg" Vector__XXX
+
+BO_ 2147499285 GNSS_LON: 8 Vector__XXX
+ SG_ Longitude : 7|64@0- (1e-16,0) [-180|180] "deg" Vector__XXX
+
+BO_ 2147499541 GNSS_ALT_SPEED_HDOP: 8 Vector__XXX
+ SG_ Height : 7|32@0- (1,0) [0|0] "m" Vector__XXX
+ SG_ Speed : 39|16@0- (0.01,0) [0|0] "m/s" Vector__XXX
+ SG_ Hdop : 55|16@0- (0.01,0) [0|0] "" Vector__XXX
+
+BO_ 2147499797 UPDATE_BAUD: 4 Vector__XXX
+ SG_ BaudRate : 7|16@0- (1,0) [0|0] "kbit/s" Vector__XXX
+ SG_ Delay : 23|16@0- (1,0) [0|0] "ms" Vector__XXX
+
+CM_ "One frame commands and messages of VESC-based devices. https://vesc-project.com/docs/can/dbc/";
+CM_ BO_ 2147483925 "Send it again and again, as the motor is switched off after the timeout, which is 1 s by default. The same goes for the other SET commands. The version with 6 bytes and an off delay is not in this file.";
+CM_ SG_ 2147484437 Speed "Electrical speed: RPM * pole pairs";
+CM_ SG_ 2147485973 Speed "Electrical speed: RPM * pole pairs";
+CM_ BO_ 2147486229 "Part of the current limits in the motor settings";
+CM_ SG_ 2147488021 SenderId "Where the answer goes";
+CM_ BO_ 2147488277 "The answer to a ping. The ID is that of the device that sent the ping.";
+CM_ BO_ 2147488533 "Measures the motor and applies the settings. The motor turns.";
+CM_ SG_ 2147488533 SenderId "Where the result goes";
+CM_ SG_ 2147488533 ActivateStatus "1 also turns on status messages 1 to 4 at rate 1";
+CM_ SG_ 2147488789 Result "Negative when it failed";
+CM_ BO_ 2147489301 "Also writes the setting to the flash memory, which wears out. Do not send it again and again.";
+CM_ BO_ 2147489813 "Also writes the setting to the flash memory, which wears out. Do not send it again and again.";
+CM_ BO_ 2147490325 "Also writes the setting to the flash memory, which wears out. Do not send it again and again.";
+CM_ SG_ 2147490581 Tachometer "6 steps per electrical revolution";
+CM_ BO_ 2147491349 "Also writes the setting to the flash memory, which wears out. Do not send it again and again.";
+CM_ BO_ 2147491605 "Turns the controller off, if its hardware can do that";
+CM_ SG_ 2147493653 Current "Negative while charging";
+CM_ SG_ 2147493653 CurrentIc "Measured by the BMS chip. Negative while charging.";
+CM_ BO_ 2147494165 "Up to three cells in each frame";
+CM_ SG_ 2147494165 FirstCell "Number of the first cell in this frame";
+CM_ SG_ 2147494421 Balancing "One bit per cell. Cell 0 is the lowest bit.";
+CM_ BO_ 2147494677 "Up to three sensors in each frame";
+CM_ SG_ 2147494677 FirstSensor "Number of the first sensor in this frame";
+CM_ BO_ 2147498005 "Send it without data. The answer has the same ID and this data.";
+CM_ BO_ 2147499797 "Changes the baud rate of every device on the bus and stores it. The device ID does not matter.";
+VAL_ 2147488277 DeviceType 0 "Motor controller" 1 "BMS" 2 "Other module" ;
+SIG_VALTYPE_ 2147493397 TotalVoltage : 1;
+SIG_VALTYPE_ 2147493397 ChargeVoltage : 1;
+SIG_VALTYPE_ 2147493653 Current : 1;
+SIG_VALTYPE_ 2147493653 CurrentIc : 1;
+SIG_VALTYPE_ 2147493909 AmpHours : 1;
+SIG_VALTYPE_ 2147493909 WattHours : 1;
+SIG_VALTYPE_ 2147497237 AmpHours : 1;
+SIG_VALTYPE_ 2147497237 WattHours : 1;
+SIG_VALTYPE_ 2147497493 AmpHours : 1;
+SIG_VALTYPE_ 2147497493 WattHours : 1;
+SIG_VALTYPE_ 2147499541 Height : 1;

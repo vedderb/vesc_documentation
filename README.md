@@ -89,7 +89,7 @@ sources: the files and functions that the page describes
 
 **Pictures** are drawn by `draw_images.py`, so that all of them look the same and work in the light and the dark theme. The ones in `reference/lispbm/images` are different: LispBM makes them from the code in its documentation, so don't edit them here.
 
-**The DBC files** for the ESC, the BMS and GNSS are made from `can/vesc-can.dbc` by `split_dbc.py`, so only change that one.
+**The DBC files** in `can/dbc` are made from `can/vesc-can.dbc` by `make_dbc.py`, so only change that one and run it.
 
 **The LispBM reference** needs a heading for each extension that is added to `bldc` or `vesc_express`, as the editor finds the functions by their headings. `update_reference.sh` in the folder of a version copies the parts that come from LispBM, so changes in them belong in [LispBM](https://github.com/vedderb/lispBM). It takes them from `bldc` on GitHub: from the release branch of that version, such as `release_8_00`, or from `master` when there is none yet. Another branch can be given, such as `./update_reference.sh lc-hfi`.
 

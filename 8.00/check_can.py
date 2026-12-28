@@ -11,7 +11,7 @@ Usage: check_can.py <bldc> <vesc_express> [git revision of bldc]
 """
 import ctypes, os, random, re, struct, subprocess, sys, tempfile
 sys.dont_write_bytecode = True
-import draw_images, split_dbc
+import draw_images, make_dbc
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "can")
 BLDC, EXPRESS = sys.argv[1:3]
@@ -370,33 +370,48 @@ v_cell = real["CAN_PACKET_BMS_V_CELL"] << 8 | example_id
 check("the DBC file decodes cells", near(decode(v_cell, cell.pack(3, 16, 4101, 4100, 4098)), {"FirstCell": 3, "CellNum": 16, "Cell3": 4.101, "Cell4": 4.1, "Cell5": 4.098}))
 check("the DBC file decodes the last cells", near(decode(v_cell, cell.pack(15, 16, 4100, 0, 0)[:4]), {"FirstCell": 15, "CellNum": 16, "Cell15": 4.1}))
 
-# The files with a part of the messages
-parts = {name: open(os.path.join(HERE, name)).read() for name in split_dbc.FILES}
-check("split_dbc.py was run", parts == split_dbc.files())
-blocks = lambda text: re.findall(r"^BO_ .*\n(?: SG_ .*\n)*", text, re.M)
-in_parts = sum((blocks(text) for text in parts.values()), [])
-check("messages of the parts", [len(blocks(text)) for text in parts.values()] == [31, 10, 4], [len(blocks(text)) for text in parts.values()])
+# The files for each kind of device and each ID
+made = make_dbc.files()
+check("make_dbc.py was run", made == make_dbc.on_disk())
+numbers = lambda text: [int(x) for x in re.findall(r"(?:BO_|SG_|VAL_|SIG_VALTYPE_) (\d+) ", text)]
+no_ids = lambda text: re.sub(r"\b2147\d{6}\b", lambda m: str(int(m[0]) & ~0xFF), text)
+blocks = lambda text: re.findall(r"^BO_ .*\n(?: SG_ .*\n)*", no_ids(text), re.M)
+kinds = {}
+for i in make_dbc.IDS:
+    for kind in make_dbc.KINDS:
+        text = made["dbc/id-%d/%s-%d.dbc" % (i, kind, i)]
+        check("device ID of %s for %d" % (kind, i), text and all(x & 0xFF == i for x in numbers(text)))
+        check("%s for %d is the same but for the ID" % (kind, i), no_ids(text) == kinds.setdefault(kind, no_ids(text)))
+    check("link to the folder for %d" % i, "[%d](https://github.com/vedderb/vesc_documentation/tree/main/%s/can/dbc/id-%d)" % (
+        i, os.path.basename(os.path.dirname(os.path.abspath(__file__))), i) in pages["dbc.md"])
+check("the file with all messages", kinds.pop("vesc-can") == no_ids(dbc))
+in_parts = sum((blocks(text) for text in kinds.values()), [])
+check("messages of the parts", [len(blocks(text)) for text in kinds.values()] == [31, 10, 4], [len(blocks(text)) for text in kinds.values()])
 check("a message is in one part", len(in_parts) == len(set(in_parts)) and set(in_parts) < set(blocks(dbc)))
-check("messages in no part", all(re.match(r"BO_ \d+ (IO_BOARD|PSW)_", b) for b in set(blocks(dbc)) - set(in_parts)))
-for name, text in parts.items():
+for name, text in kinds.items():
     own = set(re.findall(r"^BO_ (\d+) ", text, re.M))
     details = lambda t: [l for l in t.splitlines() if re.match(r"(CM_ (BO_|SG_)|VAL_|SIG_VALTYPE_) ", l)]
-    check("comments, texts and types of " + name, details(text) == [l for l in details(dbc) if re.search(r"\d+", l).group(0) in own])
+    check("comments, texts and types of " + name, details(text) == [l for l in details(no_ids(dbc)) if re.search(r"\d+", l).group(0) in own])
 
-# The Python program of the page that changes the device ID
-numbers = lambda text: [int(x) for x in re.findall(r"(?:BO_|SG_|VAL_|SIG_VALTYPE_) (\d+) ", text)]
+# The tables of the page with what each message does
+named = lambda text: {(int(raw) >> 8 & 0xFF, name) for raw, name in re.findall(r"^BO_ (\d+) (\w+):", text, re.M)}
+described = {part.split("\n")[0]: [(int(i, 16), n) for i, n in re.findall(r"^\| 0x([0-9A-F]{2})xx \| (\w+) \| [^|]+ \|$", part, re.M)]
+             for part in re.split(r"^#{2,3} ", pages["dbc.md"], flags=re.M)[1:]}
+rest = named(dbc) - named("".join(kinds.values()))
+for title, want in (("Motor controller", named(kinds["vesc-can-esc"])), ("BMS", named(kinds["vesc-can-bms"])), ("GNSS", named(kinds["vesc-can-gnss"])), ("IO boards and power switches", rest)):
+    check("messages described under " + title, len(described[title]) == len(want) and set(described[title]) == want, set(described[title]) ^ want)
+
+# The Python program of the page that makes a file for another ID
 program = re.search(r"```python\n(.*?)```", pages["dbc.md"], re.S).group(1)
-device = int(re.search(r"^DEVICE_ID = (\d+)$", program, re.M).group(1))
-version = os.path.basename(os.path.dirname(os.path.abspath(__file__)))
-for name, text in {"vesc-can.dbc": dbc, **parts}.items():
-    with tempfile.TemporaryDirectory() as tmp:
-        open(os.path.join(tmp, name), "w").write(text)
-        own, n = re.subn(r'^FILE = ".*"$', 'FILE = "%s"' % name, program, flags=re.M)
-        subprocess.run([sys.executable, "-I", "-c", own], cwd=tmp, check=True)
-        changed = open(os.path.join(tmp, name.replace(".dbc", "-%d.dbc" % device))).read()
-    check("the program changes the device ID of " + name, n == 1 and numbers(changed) == [x - example_id + device for x in numbers(text)])
-    check("the program changes nothing else in " + name, re.sub(r"\b2147\d{6}\b", "", changed) == re.sub(r"\b2147\d{6}\b", "", text))
-    check("link to " + name, "https://github.com/vedderb/vesc_documentation/blob/main/%s/can/%s)" % (version, name) in pages["dbc.md"])
+for kind in make_dbc.KINDS:
+    for device in (1, 40, 254):
+        with tempfile.TemporaryDirectory() as tmp:
+            open(os.path.join(tmp, kind + "-20.dbc"), "w").write(made["dbc/id-20/%s-20.dbc" % kind])
+            own, n = re.subn(r'^NAME = ".*"$', 'NAME = "%s"' % kind, program, flags=re.M)
+            own, m = re.subn(r"^DEVICE_ID = \d+$", "DEVICE_ID = %d" % device, own, flags=re.M)
+            subprocess.run([sys.executable, "-I", "-c", own], cwd=tmp, check=True)
+            changed = open(os.path.join(tmp, "%s-%d.dbc" % (kind, device))).read()
+        check("the program makes %s for %d" % (kind, device), n == m == 1 and all(x & 0xFF == device for x in numbers(changed)) and no_ids(changed) == no_ids(made["dbc/id-20/%s-20.dbc" % kind]))
 
 # Links
 for page, text in pages.items():

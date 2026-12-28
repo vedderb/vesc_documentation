@@ -322,7 +322,7 @@ BO_ 2147499799 UPDATE_BAUD: 4 Vector__XXX
  SG_ BaudRate : 7|16@0- (1,0) [0|0] "kbit/s" Vector__XXX
  SG_ Delay : 23|16@0- (1,0) [0|0] "ms" Vector__XXX
 
-CM_ "One frame commands and messages of VESC-based devices, for the device ID 23. https://vesc-project.com/docs/can/dbc/";
+CM_ "One frame commands and messages of VESC-based devices. https://vesc-project.com/docs/can/dbc/";
 CM_ BO_ 2147483927 "Send it again and again, as the motor is switched off after the timeout, which is 1 s by default. The same goes for the other SET commands. The version with 6 bytes and an off delay is not in this file.";
 CM_ SG_ 2147484439 Speed "Electrical speed: RPM * pole pairs";
 CM_ SG_ 2147485975 Speed "Electrical speed: RPM * pole pairs";
