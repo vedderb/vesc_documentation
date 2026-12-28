@@ -79,6 +79,34 @@ class Picture:
             self.text(left + 18, top + 10, title, size=12)
         return y + 19 * ((len(groups) + 1) // 2) + 4
 
+    def area(self, x, y, w, h, title=None, fill=BOX):
+        """A part of a window, with its title above it. Texts of a window are in TEXT, and what is only an example is in MUTED."""
+        self.out.append('<rect x="%g" y="%g" width="%g" height="%g" rx="4" fill="%s" stroke="%s"/>' % (x, y, w, h, fill, EDGE))
+        if title:
+            self.text(x + 11, y - 5, title, size=10, bold=True)
+
+    def buttons(self, x, y, names, on=None, fill=BACK):
+        """Buttons or tabs of a window from x to the right, or to the left when x is negative"""
+        for name in names if x > 0 else reversed(names):
+            w = 5 * len(name) + 9
+            left = x if x > 0 else -x - w
+            self.out.append('<rect x="%g" y="%g" width="%g" height="16" rx="4" fill="%s" stroke="%s"/>' % (
+                left, y, w, fill, ORANGE if name == on else EDGE))
+            self.text(left + w / 2, y + 11.5, name, "middle", ORANGE if name == on else TEXT, 10)
+            x += w + 4
+
+    def cells(self, x, y, widths, texts, color=TEXT):
+        """A row of a table in a window"""
+        for w, text in zip(widths, texts):
+            self.text(x, y, text, color=color, size=10)
+            x += w
+
+    def numbers(self, *places):
+        """Numbers for the table below the picture, at the corners of the parts"""
+        for i, (x, y) in enumerate(places):
+            self.dot(x - 2, y - 4, ORANGE, 7.5)
+            self.text(x - 2, y, str(i + 1), "middle", BACK, 11, True)
+
     def svg(self, height):
         # VESC Tool uses its own font, and other viewers the first that they have
         return ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
@@ -334,6 +362,104 @@ def dbc_bits():
     p.out.append('<rect x="%g" y="%g" width="%g" height="%g" rx="3" fill="%s"/>' % (left + 1.5, top + 2 * h + 1.5, 8 * w - 3, h - 3, BLUE))
     p.text(left + 4 * w, top + 2 * h + 18, "SOC, bits 16 to 23", "middle", BACK, 12, True)
     return p.svg(p.legend(top + 3 * h + 10, {YELLOW: ("Start with Big", ()), GREEN: ("Start with Little", ())}) + 4)
+
+
+def ui_window():
+    """The window of VESC Tool, with the page CAN Tools"""
+    p = Picture()
+    p.area(10, 12, 100, 16)
+    p.text(24, 23.5, "Search", size=10)
+    y = 44
+    for name in ("Motor Analysis", "VESC Dev Tools", "Terminal", "QML Scripting", "LispBM Scripting", "CAN Tools", "Display Tool", "Debug Console"):
+        group, on = name == "VESC Dev Tools", name == "CAN Tools"
+        if on:
+            p.out.append('<rect x="14" y="%g" width="96" height="16" rx="4" fill="%s" stroke="%s"/>' % (y, BOX, ORANGE))
+        p.text(12 if group else 22, y + 11.5, name, color=ORANGE if on else TEXT, size=10, bold=group)
+        y += 17
+    p.area(118, 6, 160, 174, fill="none")
+    p.buttons(125, 12, ("Analyzer", "DBC Editor", "Setup"), "Analyzer", BOX)
+    p.area(125, 36, 146, 100)
+    p.area(125, 144, 146, 28)
+    for i, x in enumerate((287, 302)):
+        # The plugs
+        p.area(x, 12, 13, 16)
+        p.line(TEXT, (x + 6.5, 20), (x + 6.5, 25), width=1.5)
+        p.line(TEXT, (x + 4, 16), (x + 4, 20), (x + 9, 20), (x + 9, 16), width=1.5)
+        if i:
+            p.line(TEXT, (x + 2.5, 15), (x + 10.5, 25), width=1.5)
+        # The arrows for the settings
+        p.text(x + 6.5, 58, "MA"[i], "middle", size=10, bold=True)
+        for y, up in ((62, 1), (98, -1)):
+            p.area(x, y, 13, 16)
+            c, tip = x + 6.5, y + 7 - 4 * up
+            p.line(TEXT, (c, y + 3), (c, y + 11), width=1.5)
+            p.line(TEXT, (c - 2.5, tip + 2.5 * up), (c, tip), (c + 2.5, tip + 2.5 * up), width=1.5)
+            p.line(TEXT, (x + 3.5, y + 13), (x + 9.5, y + 13), width=1.5)
+        p.area(x, 80, 13, 16)
+        p.out.append('<circle cx="%g" cy="88" r="3" fill="none" stroke="%s" stroke-width="1.5"/>' % (x + 6.5, TEXT))
+    p.numbers((10, 12), (14, 129), (125, 12), (287, 12), (282, 82))
+    return p.svg(188)
+
+
+def ui_analyzer():
+    """The tab Analyzer of CAN Tools, with the battery of the page"""
+    p, widths = Picture(), (62, 58, 28, 38, 40)
+    p.buttons(10, 8, ("Analyzer", "DBC Editor", "Setup"), "Analyzer", BOX)
+    p.area(10, 48, 300, 110, "Received Frames")
+    p.cells(20, 63, widths + (0,), ("ID", "Name", "Len", "Count", "Rate", "Data"))
+    p.line(EDGE, (10, 68), (310, 68), width=1)
+    for i, row in enumerate((("0x123", "Battery", "3", "240", "10 Hz", "02 0C 57"), ("", "Voltage", "", "", "", "52.4 V"),
+                             ("", "SOC", "", "", "", "87 %"), ("0x456", "", "6", "24", "1 Hz", "0E 10 00"))):
+        p.cells(20, 81 + 14 * i, widths + (0,), row, MUTED)
+        if row[1] in ("Voltage", "SOC"):
+            on = row[1] == "Voltage"
+            p.out.append('<rect x="56" y="%g" width="10" height="10" rx="2" fill="%s" stroke="%s"/>' % (72 + 14 * i, ORANGE if on else BACK, ORANGE if on else EDGE))
+            if on:
+                p.line(BACK, (58.5, 77 + 14 * i), (60.5, 79.5 + 14 * i), (64, 74.5 + 14 * i), width=1.5)
+    p.buttons(16, 136, ("Clear", "Open", "Save"))
+    p.buttons(-304, 136, ("New Changes", "Open in DBC Editor"))
+    p.area(10, 168, 300, 48)
+    p.line(BLUE, *((22 + 12 * i, 190 + y) for i, y in enumerate((0, 1, 0, 2, 8, 12, 10, 14, 16, 12, 4, 0, -4, -6, -8, -7, -8, -4, 2, 4, 3, 2, 3, 2))), width=1.5)
+    p.area(10, 238, 300, 30, "Send Frame")
+    for x, w, text in ((17, 34, "False"), (55, 62, "0x00000000"), *((121 + 18 * i, 16, "-1" if i else "0") for i in range(8))):
+        p.area(x, 245, w, 16, fill=BACK)
+        p.text(x + w / 2, 256.5, text, "middle", MUTED, 9 if w == 16 else 10)
+    p.buttons(-304, 245, ("Send",))
+    p.numbers((10, 48), (48, 95), (16, 136), (137, 136), (205, 136), (10, 168), (10, 238))
+    return p.svg(276)
+
+
+def ui_dbc_editor():
+    """The tab DBC Editor of CAN Tools, with the battery of the page"""
+    p = Picture()
+    p.buttons(10, 8, ("Analyzer", "DBC Editor", "Setup"), "DBC Editor", BOX)
+    p.buttons(12, 36, ("Table", "Text", "LispBM"), "Table", BOX)
+    p.area(124, 36, 86, 16, fill="none")
+    p.text(133, 47.5, "Filter messages", size=10)
+    for i in range(6):
+        p.area(220 + 15.4 * i, 36, 13, 16)
+    p.area(10, 78, 152, 92, "Messages")
+    widths = (35, 49, 39, 0)
+    p.cells(18, 93, widths, ("ID", "Type", "Name", "DLC"))
+    p.line(EDGE, (10, 98), (162, 98), width=1)
+    p.cells(18, 111, widths, ("0x123", "Standard", "Battery", "3"), MUTED)
+    p.buttons(16, 148, ("Add", "Delete"))
+    p.area(172, 78, 76, 92, "Frame Layout")
+    for i in range(64):
+        x, y = 176 + 8.6 * (i % 8), 82 + 10.6 * (i // 8)
+        p.out.append('<rect x="%g" y="%g" width="7.4" height="9.4" rx="1.5" fill="%s"/>' % (x, y, YELLOW if i < 16 else BLUE if i < 24 else BACK))
+    p.area(258, 78, 52, 40, "Comment")
+    p.area(258, 138, 52, 32, "Values")
+    p.area(10, 192, 300, 84, "Signals")
+    widths = (46, 46, 34, 28, 42, 56, 0)
+    p.cells(18, 207, widths, ("Name", "Value", "Start", "Bits", "Endian", "Sign", "Factor"))
+    p.line(EDGE, (10, 212), (310, 212), width=1)
+    p.cells(18, 225, widths, ("Voltage", "52.4 V", "7", "16", "Big", "Unsigned", "0.1"), MUTED)
+    p.cells(18, 239, widths, ("SOC", "87 %", "16", "8", "Little", "Unsigned", "1"), MUTED)
+    p.buttons(16, 254, ("Add", "Delete"))
+    p.buttons(-304, 254, ("Repeat", "Send"))
+    p.numbers((12, 36), (124, 36), (220, 36), (10, 78), (172, 78), (258, 78), (10, 192), (232, 254))
+    return p.svg(284)
 
 
 def can_wiring():
@@ -659,6 +785,9 @@ PICTURES = {
     "can/img/bms-cells.svg": bms_cells,
     "can/img/lispbm-frame.svg": lispbm_frame,
     "can/img/dbc-bits.svg": dbc_bits,
+    "can/img/ui-window.svg": ui_window,
+    "can/img/ui-analyzer.svg": ui_analyzer,
+    "can/img/ui-dbc-editor.svg": ui_dbc_editor,
     "encoders/img/sensor-port.svg": sensor_port,
     **{"encoders/img/%s.svg" % name: (lambda drawn=drawn: connectors(*drawn)) for name, drawn in ENCODERS.items()},
     "faults/img/led-blinks.svg": led_blinks,

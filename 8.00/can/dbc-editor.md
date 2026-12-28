@@ -20,6 +20,18 @@ This frame of a battery has two signals, the voltage in two bytes and the state 
 
 ![A frame with the ID 0x123, with a voltage in bytes 0 and 1 and the state of charge in byte 2](img/lispbm-frame.svg)
 
+## Open the page
+
+![The window of VESC Tool with the search and the list of pages on the left, the tabs at the top, and the buttons to connect and for the settings on the right](img/ui-window.svg)
+
+| | Where | What it is for |
+|---|---|---|
+| 1 | **Search** | Finds pages, settings and buttons by their name |
+| 2 | **CAN Tools** | The page, in the list below **VESC Dev Tools** |
+| 3 | **Analyzer** and **DBC Editor** | The two tabs of the page that are described here |
+| 4 | The plug | Connects to the device that was used last. The page **Connection** has all ways to connect. |
+| 5 | The arrows | Up reads the settings from the device, and down writes them. M is for **Motor Settings** and A for **App Settings**. |
+
 ## Connect to the bus
 
 VESC Tool needs a device on the bus that passes the frames on to it:
@@ -35,6 +47,20 @@ DBC files can be opened and edited without a connection too.
 
 ## Read a device that has a DBC file
 
+![The tab Analyzer with the received frames, their signals and buttons, the plot below them, and Send Frame at the bottom](img/ui-analyzer.svg)
+
+| | In **Analyzer** | What it is for |
+|---|---|---|
+| 1 | **Received Frames** | A row for each CAN ID, with its signals below it. Bytes that change have a color. |
+| 2 | Boxes | Plot a signal |
+| 3 | **Clear**, **Open** and **Save** | Remove the frames, or keep them in a file |
+| 4 | **New Changes** | Only shows what [reacts](#find-out-what-a-device-sends) |
+| 5 | **Open in DBC Editor** | Shows the selected frame in the other tab |
+| 6 | Plot | The signals with a checked box. It is hidden when there are none. |
+| 7 | **Send Frame** | Sends bytes, see [Send a message](#send-a-message) |
+
+To see the values:
+
 1. Get the file. For VESC-based devices, choose it by [the ID of the device](dbc.md#choose-the-files).
 2. Press **Open** in **DBC Editor**, or drop the file on the window.
 3. Go to **Analyzer**. Each CAN ID has a row. Those in the file have a name, and their signals and values are below them.
@@ -43,6 +69,19 @@ DBC files can be opened and edited without a connection too.
 Rows without a name are not in the file. When that is all of them, the file is often for another device ID. The editor has one file open at a time.
 
 ## Make a DBC file
+
+![The tab DBC Editor with the messages, the frame layout and the comment at the top, and the signals at the bottom](img/ui-dbc-editor.svg)
+
+| | In **DBC Editor** | What it is for |
+|---|---|---|
+| 1 | **Table**, **Text** and **LispBM** | The messages in tables as here, the file as text, or [code for scripts](#logs-scripts-and-documents) |
+| 2 | **Filter messages** | Type a part of an ID, name, sender, comment or signal to only show those messages |
+| 3 | File buttons | **New**, **Open**, **Recent**, **Save**, **Save As** and **PDF** |
+| 4 | **Messages** | All messages in the file. The other parts show the one that is selected. |
+| 5 | **Frame Layout** | The bits of the message, with its signals in color |
+| 6 | Comment and **Values** | Texts about the message or signal, and names for its numbers |
+| 7 | **Signals** | The signals of the message and their values |
+| 8 | **Repeat** and **Send** | [Send the message](#send-a-message) |
 
 This example is for the battery above. It sends the ID 0x123 with the bytes `02 0C 57`, and its manual says: bytes 0 and 1 are the voltage in steps of 0.1 V with the highest byte first, and byte 2 is the state of charge in %. If there is no manual, see [how to find out](#find-out-what-a-device-sends).
 
@@ -151,5 +190,3 @@ Messages go to the other devices on the bus, and not to the one that VESC Tool i
 | **Text** | Shows the DBC file as text, which can be edited |
 | **LispBM** | Shows code for [LispBM scripts](lispbm.md) that send and read the messages in the table. Float signals with 64 bits are left out. |
 | **PDF** | Makes a document with the messages in the table |
-
-**Filter messages** chooses which messages are in the table, by ID, name, sender, comment or signal.

@@ -6,7 +6,7 @@ check_ui.py [folder of vesc_tool]
 Without it, it is the vesc_tool that has these pages in documentation/, or the one next to the repository of the documentation.
 It has to be next to bldc, vesc_express and vesc_pkg, all of them with the version that the pages are about.
 
-- Every name in bold has to be a text in the user interface, a setting or a page.
+- Every name in bold has to be a text in the user interface, a setting or a page. So do the names in the pictures of windows (ui-*.svg).
 - Every menu path (A > B > C) has to exist part by part, and settings have to be in the group that the path says.
 - Every file and every function or name in the "sources" line has to exist.
 - Every link to another page or heading has to work, also in the pages about CAN.
@@ -110,6 +110,11 @@ for f in pages:
             ok = any(w[:len(want)] == want for v in places.values() for w in v) or \
                 any(w[:len(want) - 1] == want[:-1] for w in places.get(want[-1], ()))
             check(ok, "%s: no such place %s" % (page, bold))
+
+    # What is only an example in a picture of a window has another color
+    for name in re.findall(r"\]\(img/(ui-[\w-]+\.svg)\)", text):
+        for label in re.findall(r'<text [^>]*fill="#e[^>]*>([^<]*[a-z][^<]*)<', read(os.path.join(os.path.dirname(f), "img", name))):
+            check(known(label), "%s: '%s' in %s is not in the user interface" % (page, label, name))
 
     files = ""
     for word in re.search(r"^sources: (.*)$", head, re.M).group(1).replace(",", " ").split():
