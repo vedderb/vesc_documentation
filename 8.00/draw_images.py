@@ -376,28 +376,11 @@ def ui_window():
             p.out.append('<rect x="14" y="%g" width="96" height="16" rx="4" fill="%s" stroke="%s"/>' % (y, BOX, ORANGE))
         p.text(12 if group else 22, y + 11.5, name, color=ORANGE if on else TEXT, size=10, bold=group)
         y += 17
-    p.area(118, 6, 160, 174, fill="none")
-    p.buttons(125, 12, ("Analyzer", "DBC Editor", "Setup"), "Analyzer", BOX)
-    p.area(125, 36, 146, 100)
-    p.area(125, 144, 146, 28)
-    for i, x in enumerate((287, 302)):
-        # The plugs
-        p.area(x, 12, 13, 16)
-        p.line(TEXT, (x + 6.5, 20), (x + 6.5, 25), width=1.5)
-        p.line(TEXT, (x + 4, 16), (x + 4, 20), (x + 9, 20), (x + 9, 16), width=1.5)
-        if i:
-            p.line(TEXT, (x + 2.5, 15), (x + 10.5, 25), width=1.5)
-        # The arrows for the settings
-        p.text(x + 6.5, 58, "MA"[i], "middle", size=10, bold=True)
-        for y, up in ((62, 1), (98, -1)):
-            p.area(x, y, 13, 16)
-            c, tip = x + 6.5, y + 7 - 4 * up
-            p.line(TEXT, (c, y + 3), (c, y + 11), width=1.5)
-            p.line(TEXT, (c - 2.5, tip + 2.5 * up), (c, tip), (c + 2.5, tip + 2.5 * up), width=1.5)
-            p.line(TEXT, (x + 3.5, y + 13), (x + 9.5, y + 13), width=1.5)
-        p.area(x, 80, 13, 16)
-        p.out.append('<circle cx="%g" cy="88" r="3" fill="none" stroke="%s" stroke-width="1.5"/>' % (x + 6.5, TEXT))
-    p.numbers((10, 12), (14, 129), (125, 12), (287, 12), (282, 82))
+    p.area(120, 6, 190, 174, fill="none")
+    p.buttons(127, 12, ("Analyzer", "DBC Editor", "Setup"), "Analyzer", BOX)
+    p.area(127, 36, 176, 100)
+    p.area(127, 144, 176, 28)
+    p.numbers((10, 12), (14, 129), (127, 12))
     return p.svg(188)
 
 

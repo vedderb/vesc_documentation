@@ -22,15 +22,13 @@ This frame of a battery has two signals, the voltage in two bytes and the state 
 
 ## Open the page
 
-![The window of VESC Tool with the search and the list of pages on the left, the tabs at the top, and the buttons to connect and for the settings on the right](img/ui-window.svg)
+![The window of VESC Tool with the search and the list of pages on the left and the tabs at the top](img/ui-window.svg)
 
 | | Where | What it is for |
 |---|---|---|
 | 1 | **Search** | Finds pages, settings and buttons by their name |
 | 2 | **CAN Tools** | The page, in the list below **VESC Dev Tools** |
 | 3 | **Analyzer** and **DBC Editor** | The two tabs of the page that are described here |
-| 4 | The plug | Connects to the device that was used last. The page **Connection** has all ways to connect. |
-| 5 | The arrows | Up reads the settings from the device, and down writes them. M is for **Motor Settings** and A for **App Settings**. |
 
 ## Connect to the bus
 
