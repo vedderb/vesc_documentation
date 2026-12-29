@@ -18,7 +18,7 @@ The result is only as good as the motor configuration. These settings are used:
 | Motor Poles | **Motor Settings > Additional Info > Setup**. This is the number of magnets, not of pole pairs. If it is wrong, nearly everything here is wrong. |
 | Motor No Load Current | The same place. Losses that are there without load. If it is 0, the efficiency at low load looks too good. |
 | Wheel Diameter | The same place. Only for km/h and Wh/km. |
-| Saturation Model Lq0 and the settings after it | **Motor Settings > FOC > Advanced**. The packages for saturation detection set them. With them the inductances change with the current. |
+| Saturation Model Lq0 and the settings after it | **Motor Settings > FOC > Advanced**. The Standstill Saturation and Sensorless Setup packages set them. With them the inductances change with the current. |
 
 ## How to use it
 
