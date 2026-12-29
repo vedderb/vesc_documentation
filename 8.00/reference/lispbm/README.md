@@ -3701,6 +3701,15 @@ Select which UART port to use. The UART must be started with uart-start first. N
 
 Stop the UART-driver and free the resources it uses.
 
+On the Express-platform the selected UART is stopped, which is the one that was started last or selected with [uart-select](#uart-select). No UART is selected after that, so if another one is running it has to be selected with uart-select before it can be used. Example:
+
+```clj
+; Stop UART 0 and keep using UART 1
+(uart-select 0)
+(uart-stop)
+(uart-select 1)
+```
+
 ---
 
 #### uart-write
