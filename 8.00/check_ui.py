@@ -49,6 +49,7 @@ for f in glob.glob(ROOT + "/*.ui") + glob.glob(ROOT + "/pages/*.ui") + glob.glob
         texts.add(norm(e.text or ""))
 for f in (glob.glob(ROOT + "/*.cpp") + glob.glob(ROOT + "/pages/*.cpp") + glob.glob(ROOT + "/widgets/*.cpp") +
           glob.glob(ROOT + "/llm/*.cpp") + glob.glob(ROOT + "/mobile/*.qml") + glob.glob(ROOT + "/res/qml/*.qml") +
+          glob.glob(ROOT + "/res/virtual_vesc/*.qml") +
           [WS + "/vesc_pkg/mt6701_config/ui.qml"]):
     texts.update(norm(m) for m in re.findall(r'"((?:[^"\\\n]|\\.)*)"', read(f)))
 for f in glob.glob(HERE + "/examples/*/**", recursive=True):

@@ -46,11 +46,12 @@ The log is downloaded when you tap it, and the progress shows how far it is. The
 
 ### Trying it without a ride
 
-The Virtual VESC is a simulated controller, and it has a log on its SD card. It is a ride of five minutes with three faults, and most pictures here show it.
+The Virtual VESC is a simulated controller. The VESC Express on its CAN-bus has a few [example logs](../data-analysis/log-analysis.md#example-logs) on its SD card: a ride in a city, a long climb, and one with a nearly empty battery and three faults.
 
 1. Open the list of devices, tap the three dots and choose **Connect Virtual VESC**. On a computer it is on the page **Connection**, on the tab **Virtual VESC**.
-2. On **LogView**, tap **File** and **Open Device CSV...**.
-3. Tap the folder **log_can** and then the log.
+2. Select **Express** in the [list of CAN devices](can-devices.md).
+3. On **LogView**, tap **File** and **Open Device CSV...**.
+4. Tap the folder `example_logs` and then a log.
 
 ## The cursor
 

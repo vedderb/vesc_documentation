@@ -8873,9 +8873,91 @@ Disable resets from the task watchdog again, so that it only prints a warning.
 
 ---
 
-## Dash35S Buttons
+## Dash Displays
 
-These functions are only in the firmware of the Dash35S. Its buttons share pins with USB, so they can only be read when USB is not connected. See [connected-usb](#connected-usb).
+These functions are only in the firmware of the displays of VESC Labs that they name. The others in it are those of the [display library](displayref.md).
+
+The buttons of the Dash35B and the Dash35S share pins with USB, so they can only be read when USB is not connected. See [connected-usb](#connected-usb).
+
+---
+
+#### disp-set-bl
+
+| Platforms | Firmware |
+|---|---|
+| Express | 6.06+ |
+
+```clj
+(disp-set-bl level)
+```
+
+Set the backlight of the Dash35B, from 0 for off to 7, or of the Dash35S, from 0 to 100. The one of the Dash16 is a PWM output:
+
+```clj
+(pwm-start 2000 0.7 0 2) ; 70 %
+```
+
+---
+
+#### disp-orientation
+
+| Platforms | Firmware |
+|---|---|
+| Express | 6.06+ |
+
+```clj
+(disp-orientation orientation)
+```
+
+Rotate the display of the Dash35B or the Dash35S. `orientation` is 0, 1, 2 or 3, and 3 is upright with 480 x 320 pixels. Call it after `disp-reset`.
+
+---
+
+#### disp-init
+
+| Platforms | Firmware |
+|---|---|
+| Express | 6.06+ |
+
+```clj
+(disp-init)
+```
+
+Start the display of the Dash16. It has 172 x 320 pixels, which start at x = 34:
+
+```clj
+(disp-init)
+(ext-disp-orientation 0)
+(disp-clear 0)
+```
+
+---
+
+#### bt1-pressed
+
+| Platforms | Firmware |
+|---|---|
+| Express | 6.06+ |
+
+```clj
+(bt1-pressed)
+```
+
+Returns t while the left button of the Dash16 is pressed and nil otherwise.
+
+---
+
+#### bt2-pressed
+
+| Platforms | Firmware |
+|---|---|
+| Express | 6.06+ |
+
+```clj
+(bt2-pressed)
+```
+
+Returns t while the right button of the Dash16 is pressed and nil otherwise.
 
 ---
 
@@ -8883,13 +8965,13 @@ These functions are only in the firmware of the Dash35S. Its buttons share pins 
 
 | Platforms | Firmware |
 |---|---|
-| Express | 7.00+ |
+| Express | 6.06+ |
 
 ```clj
 (btn-pull-en enabled)
 ```
 
-Turn the pull-up resistors of the buttons on with t and off with nil. They have to be on while the buttons are read, and off again after that so that USB works.
+Turn the pull-up resistors of the buttons of the Dash35B or the Dash35S on with t and off with nil. They have to be on while the buttons are read, and off again after that so that USB works.
 
 ---
 
@@ -8903,7 +8985,7 @@ Turn the pull-up resistors of the buttons on with t and off with nil. They have 
 (btn-read)
 ```
 
-Returns a list with the voltages of the two button inputs in V. Example:
+Returns a list with the voltages of the two button inputs of the Dash35S in V. Example:
 
 ```clj
 (if (not (connected-usb)) {

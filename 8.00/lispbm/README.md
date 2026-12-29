@@ -11,6 +11,7 @@ The page **VESC Dev Tools > LispBM Scripting** is an editor for LispBM scripts. 
 | Page | What it is about |
 |---|---|
 | [Running code in a simulation](simulation.md) | Trying an expression, a function or a whole display without a device |
+| [Making a user interface for a dash](display-ui.md) | Drawing on the Dash35B, Dash35S and Dash16, with a starter to change, and testing it without the display |
 | [Checking the code](checking.md) | Mistakes that are underlined while typing, and the list of all problems of a program |
 | [Bytecode](bytecode.md) | Functions that are compiled on upload, so that they run faster |
 | [C code in LispBM scripts](c-code.md) | Writing or pasting C, which is translated to LispBM |

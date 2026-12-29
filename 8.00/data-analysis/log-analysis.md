@@ -1,6 +1,6 @@
 ---
 title: Log Analysis
-keywords: log analysis, open log, csv, map, gps, gnss, trip, statistics, wh per km, efficiency, consumption, average speed, distance, sd card log, vesc express log, logui, replay, export, own log format, local logs, record a log, phone, mobile
+keywords: log analysis, open log, csv, map, gps, gnss, trip, statistics, wh per km, efficiency, consumption, average speed, distance, sd card log, vesc express log, logui, replay, export, own log format, local logs, record a log, phone, mobile, example log, sample log, virtual vesc
 sources: vesc_tool pages/pageloganalysis.cpp, pages/pageloganalysis.h updateInds, vescinterface.cpp parseRtLogFile, bldc lispBM README log-start log-config-field log-send-f32, vesc_pkg logui
 ---
 
@@ -22,6 +22,24 @@ Choose where it is on the **Source** tab:
 | Local Logs | Logs that a LispBM script sent to VESC Tool |
 
 Double-click a file to open it. Reading a log from the device takes a while, and copying it first is best if you want to open it more than once.
+
+### Example logs
+
+You can try this page without a ride. The simulated VESC Express has these logs on its SD card:
+
+| Log | What it shows |
+|---|---|
+| `city_ride.csv` | 13 minutes in a city with stops and hills. The positions are bad for a part of it, so that **Filter Outliers** has something to remove. |
+| `hill_climb.csv` | A long climb with a warm motor. Its current is reduced from 85 °C, and the speed drops. On the way back down the motor charges the battery. |
+| `low_battery.csv` | The battery is nearly empty. The current is reduced when the voltage drops below 41.6 V, and there are three faults. |
+
+1. Connect to the Virtual VESC on the page **Connection**, tab **Virtual VESC**.
+2. Select **Express** under **CAN DEVICES**.
+3. On the tab **Source**, open **Connected Device** and double-click the folder `example_logs`, then a log.
+
+They are simulated rides on real roads, by a scooter with a 13s battery.
+
+The roads are from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, and their heights from EU-DEM, produced using Copernicus data and information funded by the European Union.
 
 ## Plotting
 

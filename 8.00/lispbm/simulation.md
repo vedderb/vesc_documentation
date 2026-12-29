@@ -29,3 +29,5 @@ With **Simulate** checked, all that is typed in the REPL runs in the simulation.
 The arrow next to **Upload** chooses where that button runs the code: on the connected device or on a simulated Dash35B, Dash35S or Dash16, in a window of its own. The code runs with its imports, as on the real display. **Run**, **Stop** and the REPL are for the simulated display then, and Erase, Stream and Read are off.
 
 While a simulated display is chosen, the code is also [checked](checking.md) for it.
+
+The displays are in the menu **Tools** too, where they start with what was last uploaded to them. See [Making a user interface for a dash](display-ui.md) for what they can be used for.

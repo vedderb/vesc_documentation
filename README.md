@@ -56,6 +56,7 @@ There is one branch, `main`, with a folder for each version of VESC Tool and the
 | `data-analysis`, `lispbm` | The pages of VESC Tool for data and for LispBM scripts |
 | `mobile` | The interface on phones and tablets, and the log viewer, which is on computers too |
 | `examples/lispbm`, `examples/qml` | The examples, in a folder for each subject |
+| `examples/logs` | Simulated rides, which are on the SD card of the simulated VESC Express in VESC Tool |
 | `reference/lispbm` | The LispBM reference. `README.md` and `express_*.md` describe the extensions of the firmware, for motor controllers and the VESC Express. The rest is about LispBM itself and comes from the copy of it in `bldc`, on the branch of that version. |
 
 The help shows some things that are not in this repository:
@@ -92,6 +93,8 @@ sources: the files and functions that the page describes
 
 **The DBC files** in `can/dbc` are made from `can/vesc-can.dbc` by `make_dbc.py`, so only change that one and run it.
 
+**The example logs** in `examples/logs` are made by `make_logs.py`, so change the rides there and run it.
+
 **The LispBM reference** needs a heading for each extension that is added to `bldc` or `vesc_express`, as the editor finds the functions by their headings. `update_reference.sh` in the folder of a version copies the parts that come from LispBM, so changes in them belong in [LispBM](https://github.com/vedderb/lispBM). It takes them from `bldc` on GitHub: from the release branch of that version, such as `release_8_00`, or from `master` when there is none yet. Another branch can be given, such as `./update_reference.sh lc-hfi`.
 
 **Examples** make local variables with `var` inside `{ }`, and give threads a stack of at least 150. The comment `; @hw Express` at the top tells the editor that a script is for the VESC Express, and `; @hw ESC Express` that it is for both platforms.
@@ -122,7 +125,7 @@ Released versions of VESC Tool depend on these, and can't update the documentati
 - The names of the version folders, with two decimals as in `8.00`, and of the folder `glossary`
 - `version.txt` and `.gitattributes`
 - `can/README.md` in each version, which VESC Tool looks for to know that the download is complete
-- A size of less than 100 MB for all versions together, unpacked. It is about 3 MB now.
+- A size of less than 100 MB for all versions together, unpacked. It is about 6 MB now.
 
 ## License
 
