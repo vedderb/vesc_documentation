@@ -137,7 +137,7 @@ To look at the interface on a device, press **Open Qmlui App** there. It opens t
 
 ## Size
 
-The interface can be at most 120 kB compressed, and the size is shown when the package is built. QML becomes much smaller, but PNG and JPEG pictures do not. SVG is best for drawings and icons.
+The interface can be at most 127 kB compressed, and the size is shown when the package is built. VESC Tool before 8.00 only installs up to 120 kB. QML becomes much smaller, but PNG and JPEG pictures do not. SVG is best for drawings and icons.
 
 ## Messages when building
 
