@@ -108,7 +108,7 @@ A real display is up to a quarter slower than the simulated one, mostly with WiF
 
 ## Making a package
 
-A package installs with one button and starts with the display. Make it in the tab **Create Package** of the page **VESC Packages**, with the LispBM file and a description. A [QML page](../examples/qml) for its settings is optional. The folders `dash35b`, `dash35s` and `dash16` of [vesc_pkg](https://github.com/vedderb/vesc_pkg) are complete ones.
+A package installs with one button and starts with the display. Make it in the tab **Create Package** of the page **VESC Packages**, with the LispBM file and a description. A [user interface](../packages/user-interface.md) in VESC Tool for its settings is optional. [Making VESC Packages](../packages/README.md) has the details. The folders `dash35b`, `dash35s` and `dash16` of [vesc_pkg](https://github.com/vedderb/vesc_pkg) are complete ones.
 
 Install it on a simulated display first. Without another device, it is connected while its window is open, so **Install** and the page of the package work as with a real one.
 

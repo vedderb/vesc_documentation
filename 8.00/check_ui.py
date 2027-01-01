@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 ABOVE = os.path.dirname(os.path.dirname(HERE))
 ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else ABOVE if os.path.exists(ABOVE + "/vesc_tool.pro") else ABOVE + "/vesc_tool"
-FOLDERS = ("controllers", "data-analysis", "faults", "encoders", "lispbm", "mobile")
+FOLDERS = ("controllers", "data-analysis", "faults", "encoders", "lispbm", "mobile", "packages")
 DOC = os.path.join(HERE, "data-analysis")
 WS = os.path.dirname(ROOT)
 bad = checks = 0
