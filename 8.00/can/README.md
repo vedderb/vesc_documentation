@@ -18,6 +18,7 @@ How VESC-based devices talk over CAN: motor controllers, BMS, VESC Express and o
 | [Other messages](other-messages.md) | Finding devices, limits, detection, GNSS, IO boards, power switches, baud rate |
 | [DBC files](dbc.md) | Files for programs such as CAN analyzers and loggers, and what each message is for |
 | [DBC editor and CAN analyzer](dbc-editor.md) | Seeing the values on the bus in VESC Tool, making DBC files for other devices, sending messages |
+| [DroneCAN (UAVCAN)](dronecan.md) | Using the controller as an ESC on a DroneCAN bus: setup, throttle, status, parameters and firmware update |
 | [LispBM scripts](lispbm.md) | Receiving, printing and sending CAN messages with a script, values of another controller |
 | [Troubleshooting](troubleshooting.md) | Nothing is received, the motor stops, values are wrong |
 

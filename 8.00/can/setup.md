@@ -20,7 +20,7 @@ These are in VESC Tool under **App Settings > General**.
 | CAN mode | What it does |
 |---|---|
 | VESC | The protocol described here. Needed for reaching other devices from VESC Tool over CAN. |
-| UAVCAN | UAVCAN (DroneCAN) for ESCs. The VESC protocol is off. |
+| UAVCAN | [DroneCAN](dronecan.md) (UAVCAN) for ESCs. The VESC protocol is off. |
 | Comm Bridge | Received frames are passed on to VESC Tool, which makes the controller a general CAN interface for the [CAN analyzer](dbc-editor.md). The VESC protocol is off. |
 | Unused | The firmware does nothing with the frames. LispBM scripts and custom applications still get them. |
 | UAVCAN and VESC | Experimental. Frames that are not UAVCAN are handled as VESC commands. The controller does not send status messages by itself in this mode. |
