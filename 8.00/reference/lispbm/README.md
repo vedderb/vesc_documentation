@@ -671,7 +671,7 @@ Example of sending the numbers 1, 2, 3 and 4:
 (send-data (list 1 2 3 4))
 ```
 
-*dataList* can be a list or a [byte array](#byte-arrays).
+*dataList* can be a list or a [byte array](#byte-arrays). Byte arrays can be up to 511 bytes long and longer ones give an eval_error. Only the first 100 numbers of a list are sent.
 
 The optional argument optInterface (introduced in FW 6.05) can be used to specify which interface to use and the optional argument optCanId can be used to specify which CAN-device to send the message to when using the CAN interface. The available interfaces are:
 
@@ -3659,7 +3659,7 @@ On the Express-platform the selected UART is stopped, which is the one that was 
 (uart-write array optOffset optLength)
 ```
 
-Write array (see [byte array](#byte-arrays) for details) to the UART. The array-argument can also be a list. The optional arguments optOffset and optLength can be used to write only part of the array, and are not supported when array is a list. They are only available on Express 7.00+. Examples:
+Write array (see [byte array](#byte-arrays) for details) to the UART. The array-argument can also be a list. The optional arguments optOffset and optLength can be used to write only part of the array, and are not supported when array is a list. They are available on Express 7.00+ and ESC 8.00+. Examples:
 
 ```clj
 (uart-write "Hello World!") ; Write the string hello world!
@@ -3670,6 +3670,7 @@ Write array (see [byte array](#byte-arrays) for details) to the UART. The array-
 (bufset-i16 arr 0 1123) ; Set byte 0 and 1 to 1123
 (bufset-i32 arr 2 424242) ; Set byte 2 to 5 to 424242 
 (uart-write arr) ; Write arr to the uart
+(uart-write arr 2 4) ; Write only byte 2 to 5 of arr
 ```
 
 ---
