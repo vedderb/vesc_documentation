@@ -1,7 +1,7 @@
 ---
 title: User interface of a package
-keywords: qml, qml ui, package ui, app ui, user interface, main.qml, several files, multiple files, multi-file, directory, folder, bundle, qml bundle, images in qml, widgets, Vedder.vesc.widgets, VescIf, Utility, tabTitle, tabBarItem, swipeViewItem, fullscreen, loadQml, loadQmlVesc, qrc:/mobile, unsupported import, size limit
-sources: vesc_tool qmlbundle.cpp pack unpack checkImports isValidPath, qmlbundle.h, deviceuicache.cpp extract uisToKeep, main.cpp loadQml loadQmlVesc, codeloader.cpp qmlCheckSize readPackageQml, pages/pagescripting.cpp openDeviceQml, mobile/main.qml updateHwAppUi
+keywords: qml, qml ui, package ui, app ui, user interface, main.qml, several files, multiple files, multi-file, directory, folder, bundle, qml bundle, images in qml, widgets, Vedder.vesc.widgets, VescIf, Utility, tabTitle, tabBarItem, swipeViewItem, fullscreen, loadQml, loadQmlVesc, qrc:/mobile, unsupported import, size limit, cache, cached, checksum, crc, old version shown, clear cache, device_ui, hw_cache
+sources: vesc_tool qmlbundle.cpp pack unpack checkImports isValidPath, qmlbundle.h, deviceuicache.cpp extract uisToKeep removeOldUis, vescinterface.cpp fwVersionReceived hwConfCrc cachedFileDescription, main.cpp loadQml loadQmlVesc, codeloader.cpp qmlCheckSize readPackageQml, pages/pagescripting.cpp openDeviceQml, mobile/main.qml updateHwAppUi
 ---
 
 # User interface of a package
@@ -159,6 +159,21 @@ VESC Tool before 8.00 does not know interfaces from a folder:
 
 Let `isCompatible` ask for `fwRxParams.major >= 8`, as in the [description file](README.md#on-the-command-line). On older firmware the package store then leaves the package out, and on firmware 8.00 older versions of VESC Tool ask for an update when they connect. Also tell in the description that the package needs VESC Tool 8.00.
 
-## Where the files are
+## When the interface changes
 
-The device has the interface compressed in one piece. VESC Tool unpacks it into the folder `device_ui` in its cache folder and loads it from there, as that is faster the next time. It keeps the 20 that were used last. What is changed there is overwritten.
+Reading the interface from the device takes some time, so VESC Tool keeps a copy of it. There is no version number to increase and no cache to clear when you change something, as VESC Tool finds out by itself:
+
+1. Each time VESC Tool connects, the device sends a checksum of its interface and of the custom settings in its firmware. It is calculated from what is stored on the device, with all files of the interface, also pictures and scripts.
+2. VESC Tool uses its copy only if it was saved with the same checksum. Otherwise it reads the interface from the device again. This works in the same way on all computers and phones that connect to the device.
+3. The unpacked files are compared with the copy each time, and written again if one is changed, missing or added.
+
+The LispBM script of the package is not in the checksum and does not need to be, as it runs on the device and VESC Tool has no copy of it there.
+
+### Where the copies are
+
+| Folder | What it has | Removed |
+|---|---|---|
+| `hw_cache` in the data folder | The compressed interface and the custom settings as they were read, in a folder for each checksum | Only by hand, with **Package QML UIs and configurations of devices** in the list **Cached Files**, which is in the preferences, and on phones in the settings |
+| `device_ui` in the cache folder | The unpacked files that are shown, in a folder for each interface | When there are more than 50, those that were not used for the longest time |
+
+The 50 are interfaces and not packages: each changed version counts as one of them, and devices with the same interface share it. If a copy was removed, VESC Tool makes it again the next time it connects.
