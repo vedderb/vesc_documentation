@@ -103,7 +103,7 @@ Only these can be changed over DroneCAN. Use VESC Tool for the other settings.
 
 - They are integers, and are stored as soon as they are written. There is no command for saving them.
 - **Only write them when the motor stands still**, as it is released while they are stored.
-- The controller does not check that the value is within the limits that it reports.
+- Values outside the limits that the controller reports are ignored. The answer always has the value that is used, so compare it with the one that was sent.
 
 ## Firmware update
 
