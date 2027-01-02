@@ -11,7 +11,7 @@ A [package](README.md) can have an interface in QML. VESC Tool reads it from the
 | | A folder | A single file |
 |---|---|---|
 | Files | `main.qml`, and any other QML files, scripts, pictures and folders | One QML file |
-| Can use | What it imports | What it imports, and also names from inside of VESC Tool, which are different on computers and phones |
+| Can use | What it imports: A strictly defined interface, allowing better compatibility guarantees | What it imports, and also names from inside of VESC Tool, which are different on computers and phones |
 | Needs | VESC Tool 8.00 on all computers and phones that connect to the device | Also works with older versions |
 
 Use a folder for new packages that only need to work with VESC Tool 8.00 and later. Packages with a single file work as before and do not have to be changed.
