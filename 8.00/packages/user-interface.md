@@ -87,7 +87,7 @@ Item {
 
 Set `pkgQml` to the folder in the [description file](README.md#on-the-command-line), here `"ui"`. In the tab **Create Package**, the button next to **Qml** asks for a file or a folder.
 
-All files in the folder become a part of the package, so keep notes and sources of pictures somewhere else. Hidden files, whose names start with a point, are left out.
+All files in the folder become a part of the package, so keep notes and sources of pictures somewhere else. Hidden files, whose names start with a dot, are left out.
 
 ## What it can use
 
